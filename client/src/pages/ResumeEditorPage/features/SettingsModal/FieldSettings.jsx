@@ -53,6 +53,7 @@ export default function FieldSettings({ fieldId, index, gridColumnsInput }) {
         fieldShouldFillRow && isOnlyItemInRow;
 
     let fieldString = getTrimmedNodeString(field);
+    if (!fieldString.length) fieldString = `Field ${index + 1} (Empty)`;
     // if (fieldString.length > 20) fieldString = fieldString.slice(0, 15) + "...";
     // else if (!fieldString.length) fieldString = `Field ${index + 1} (Empty)`;
 

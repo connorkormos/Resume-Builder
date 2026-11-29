@@ -16,9 +16,13 @@ export default function ContainerSettings() {
   const isRow = container.type === 'row';
   const widthLimits = getColumnWidthLimits(layout, container.id);
   const canMove = direction => planContainerMove(containers, container.id, direction) !== null;
-  const changeType = type => {
+  const changeType = selection => {
     setWidthInput(null);
-    dispatch(configureContainer({ id: container.id, type }));
+    dispatch(configureContainer({
+      id: container.id,
+      type: selection === 'sidebar' ? 'column' : selection,
+      spanFullPage: selection === 'sidebar',
+    }));
   };
   return (
     <div className={styles.settingsModalWrapper}>
@@ -29,37 +33,17 @@ export default function ContainerSettings() {
         </label>
         <select
           style={{ backgroundColor: 'var(--background-main)' }}
-          value={container.type}
+          value={!isRow && container.spanFullPage ? 'sidebar' : container.type}
           onChange={event => changeType(event.target.value)}
         >
-          <option value="column">Column</option>
           <option value="row">Row</option>
+          <option value="column">Column</option>
+          <option value="sidebar">Sidebar</option>
         </select>
       </div>
       {/* <p>{isRow
         ? 'Rows sit above or below the columns and span the width between sidebars. Sections inside stack vertically.'
         : 'Columns sit side by side. Sections inside stack vertically.'}</p> */}
-      {!isRow && <>
-        <div className={styles.settingsModalRow}
-          onClick={() => {
-            setWidthInput(null);
-            dispatch(configureContainer({ id: container.id, type: 'column', spanFullPage: !container.spanFullPage }));
-          }}
-        >
-          <input
-            type="checkbox"
-            checked={Boolean(container.spanFullPage)}
-          // onChange={event => {
-          //   setWidthInput(null);
-          //   dispatch(configureContainer({ id: container.id, type: 'column', spanFullPage: event.target.checked }));
-          // }}
-          />
-          <label className={styles.settingsModalLabel}>
-            Full-Height Sidebar
-          </label>
-        </div>
-        {/* <p>Extend this column alongside the rows above and below. Use the arrows to choose its side.</p> */}
-      </>}
       <div className={`${styles.settingsModalRow} flexRow`}>
         <button
           type="button"

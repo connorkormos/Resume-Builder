@@ -29,7 +29,7 @@
 
    padding: 1rem 1.5rem;
    left: var(--settings-left, 0px);
-   max-width: min(33vw, var(--settings-available-width, 100vw));
+   max-width: min(100vw, var(--settings-available-width, 100vw));
 
    top: var(--settings-top, 0px);
 

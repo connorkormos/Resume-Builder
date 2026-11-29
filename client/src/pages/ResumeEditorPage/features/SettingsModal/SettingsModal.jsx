@@ -83,6 +83,7 @@ const SettingsModal = ({ isSettingsModalOpen, setIsSettingsModalOpen }) => {
               className={styles.closeSettingsModalButton}
               onClick={() => setIsSettingsModalOpen(false)}
             />
+            
             <ContainerSettings />
             <SectionSettings setIsSettingsModalOpen={setIsSettingsModalOpen} />
           </div>
