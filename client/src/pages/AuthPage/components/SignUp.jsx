@@ -37,7 +37,7 @@ const SignUp = () => {
       }
 
       dispatch(setUser(newUserData));
-      navigate('/account');
+      navigate('/account/resumes');
    }
 
    const authInputs = ['First Name', 'Last Name', 'Email', 'Password'].map((input) => {

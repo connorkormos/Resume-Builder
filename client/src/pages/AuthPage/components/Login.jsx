@@ -36,7 +36,7 @@ const Login = () => {
       }
 
       dispatch(setUser(loggedInUserData));
-      navigate('/account');
+      navigate('/account/resumes');
    }
 
 
