@@ -197,7 +197,7 @@ const Section = ({ section, index, presentation, orderedSectionIds, resumePageNu
         data-section-id={section.id}
         style={{ cursor: "auto" }}
       >
-        {section.showHeading !== false && (
+        {section.showHeading !== false && (!section.layout?.heading?.side || section.layout?.heading?.side === "top" || section.layout?.heading?.side === "left") && (
           <SlateHeading key={section.id} section={section} id={section.id} />
         )}
         <DragDropProvider
@@ -229,6 +229,9 @@ const Section = ({ section, index, presentation, orderedSectionIds, resumePageNu
         >
           {renderedSubsections}
         </DragDropProvider>
+        {section.showHeading !== false && (section.layout?.heading?.side === "bottom" || section.layout?.heading?.side === "right") && (
+          <SlateHeading key={section.id} section={section} id={section.id} />
+        )}
       </div>
       {isSettingsModalOpen && (
         <SettingsModal

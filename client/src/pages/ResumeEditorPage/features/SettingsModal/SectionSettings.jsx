@@ -47,6 +47,19 @@ const SectionSettings = () => {
     );
   };
 
+  const updateHeadingPlacement = (newPlacement) => {
+    dispatch(
+      updateSection({
+        id: section.id,
+        layout: {
+          heading: {
+            side: newPlacement
+          }
+        },
+      }),
+    );
+  };
+
   return (
     <div className={styles.settingsModalWrapper}>
       <h2 className={styles.settingsModalHeader}>{section.label} Settings:</h2>
@@ -61,6 +74,20 @@ const SectionSettings = () => {
           />
         </label>
       </div>
+        <label className="flexRow" htmlFor="sectionHeadingPlacement">
+          Section Heading Placement:
+          <select
+            id="sectionHeadingPlacement"
+            className="inputMain"
+            value={section.layout?.heading?.side ?? "top"}
+            onChange={(e) => updateHeadingPlacement(e.target.value)}
+          >
+            <option value="top">Top</option>
+            <option value="bottom">Bottom</option>
+            <option value="left">Left</option>
+            <option value="right">Right</option>
+          </select>
+        </label>
       <div className="flexColumn">
         <h3>Advanced Orientation:</h3>
         <label htmlFor="flex-direction-select" className="flexRow">

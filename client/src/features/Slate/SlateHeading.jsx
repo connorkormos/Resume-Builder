@@ -70,6 +70,15 @@ const SlateHeading = ({ section }) => {
 
   if (!section.value) return null;
 
+  const headingSide = section.layout?.heading?.side ?? "top";
+
+  const headingMarginStyling = {
+    marginTop: headingSide === "bottom" ? resumeLayout?.gap?.header || '0rem' : '0rem',
+    marginBottom: headingSide === "top" ? resumeLayout?.gap?.header || '0rem' : '0rem',
+    marginLeft: headingSide === "right" ? section.layout?.marginLeft || '0rem' : '0rem',
+    marginRight: headingSide === "left" ? section.layout?.marginLeft || '0rem' : '0rem',
+  }
+
   return (
     <Slate
       editor={editor}
@@ -85,8 +94,10 @@ const SlateHeading = ({ section }) => {
         style={{
           fontSize: `${inheritedFontSize}px`,
           lineHeight: inheritedLineHeight,
-          marginBottom: resumeLayout?.gap?.header || '0rem',
-          marginLeft: section.layout?.marginLeft || '0rem',
+          margin: 0,
+          ...headingMarginStyling,
+          // marginBottom: resumeLayout?.gap?.header || '0rem',
+          // marginLeft: section.layout?.marginLeft || '0rem',
         }}
       />
     </Slate>
