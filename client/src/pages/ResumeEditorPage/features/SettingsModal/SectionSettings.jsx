@@ -48,9 +48,16 @@ const SectionSettings = () => {
   };
 
   const updateHeadingPlacement = (newPlacement) => {
+    if (newPlacement === (section.layout?.heading?.side ?? "top")) return;
+
+    // Set alignment only when placement changes; later text formatting stays independent.
+    const textAlign = newPlacement === "left" || newPlacement === "right"
+      ? newPlacement
+      : "center";
     dispatch(
       updateSection({
         id: section.id,
+        value: section.value?.map(block => ({ ...block, textAlign })),
         layout: {
           heading: {
             side: newPlacement

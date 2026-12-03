@@ -15,6 +15,7 @@ import { PaddingPreviewContext } from '@/context/PaddingPreviewContext.js';
 
 import { usePrintResume } from './hooks/usePrintResume.js';
 import useResumePagination from './features/ResumePaper/hooks/useResumePagination.js';
+import useSharedHeadingWidths from '@/features/Slate/hooks/useSharedHeadingWidths.js';
 
 import Toolbar from '@/pages/ResumeEditorPage/features/EditorToolbar/Toolbar.jsx';
 import Outline from '@/pages/ResumeEditorPage/features/EditorOutline/Outline.jsx';
@@ -107,6 +108,7 @@ const ResumeEditorPage = () => {
 
    const editorPageRefMap = useRef(new Map());
 
+   useSharedHeadingWidths(editorPageRefMap);
    useResumePagination(editorPageRefMap);
 
 

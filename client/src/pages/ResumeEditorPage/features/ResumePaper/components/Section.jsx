@@ -141,7 +141,9 @@ const Section = ({ section, index, presentation, orderedSectionIds, resumePageNu
 
   const [showAddSubsectionTooltip, setShowAddSubsectionTooltip] = useState(false);
   const [showSettingsTooltip, setShowSettingsTooltip] = useState(false);
-  console.log('SECTION: ', presentation)
+
+  const headingSide = section.layout?.heading?.side ?? "top";
+  const isSideHeading = headingSide === "left" || headingSide === "right";
 
   return (
     <div
@@ -195,7 +197,14 @@ const Section = ({ section, index, presentation, orderedSectionIds, resumePageNu
       <div
         className={`${styles.sectionContentWrapper} ${sectionIsActive && styles.active}`}
         data-section-id={section.id}
-        style={{ cursor: "auto" }}
+        // style={{ cursor: "auto" }}
+        style={{
+          cursor: "auto",
+          ...(isSideHeading && {
+            display: "flex",
+            alignItems: "flex-start",
+          }),
+        }}
       >
         {section.showHeading !== false && (!section.layout?.heading?.side || section.layout?.heading?.side === "top" || section.layout?.heading?.side === "left") && (
           <SlateHeading key={section.id} section={section} id={section.id} />
@@ -227,7 +236,12 @@ const Section = ({ section, index, presentation, orderedSectionIds, resumePageNu
             }));
           }}
         >
-          {renderedSubsections}
+          <div
+            data-section-content
+            style={isSideHeading ? { flex: "1 1 0", minWidth: 0 } : undefined}
+          >
+            {renderedSubsections}
+          </div>
         </DragDropProvider>
         {section.showHeading !== false && (section.layout?.heading?.side === "bottom" || section.layout?.heading?.side === "right") && (
           <SlateHeading key={section.id} section={section} id={section.id} />

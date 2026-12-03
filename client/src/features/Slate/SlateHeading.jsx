@@ -75,9 +75,14 @@ const SlateHeading = ({ section }) => {
   const headingMarginStyling = {
     marginTop: headingSide === "bottom" ? resumeLayout?.gap?.header || '0rem' : '0rem',
     marginBottom: headingSide === "top" ? resumeLayout?.gap?.header || '0rem' : '0rem',
-    marginLeft: headingSide === "right" ? section.layout?.marginLeft || '0rem' : '0rem',
-    marginRight: headingSide === "left" ? section.layout?.marginLeft || '0rem' : '0rem',
+    marginLeft: headingSide === "right" ? resumeLayout?.gap?.header || '0rem' : '0rem',
+    marginRight: headingSide === "left" ? resumeLayout?.gap?.header || '0rem' : '0rem',
   }
+
+  const headingFlexStyling = (headingSide === "left" || headingSide === "right"
+    ? { flex: "0 0 auto", width: "var(--section-heading-width, auto)", whiteSpace: "pre" }
+    : {}
+  );
 
   return (
     <Slate
@@ -88,6 +93,10 @@ const SlateHeading = ({ section }) => {
     >
       <Editable
         {...editableProps}
+        data-section-heading={section.id}
+        data-heading-container-id={section.containerId}
+        data-heading-side={headingSide}
+        data-heading-share-width={container?.type === "column"}
         renderElement={renderElement}
         renderLeaf={renderLeaf}
         placeholder={section.label}
@@ -96,6 +105,7 @@ const SlateHeading = ({ section }) => {
           lineHeight: inheritedLineHeight,
           margin: 0,
           ...headingMarginStyling,
+          ...headingFlexStyling,
           // marginBottom: resumeLayout?.gap?.header || '0rem',
           // marginLeft: section.layout?.marginLeft || '0rem',
         }}
