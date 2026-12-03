@@ -2,7 +2,16 @@
    WHERE I LEFT OFF
 !--------------------!
 
--Just added ability to add subsections with icon next to settings button
+-Working on allowing section headings to be placed on any of top(default)/bottom/left/right
+   -The idea is to assign a "placement" or "side" attribute in section.layout.heading.placement/side
+      -This, combined with some sort of flex orientation with the displaying of sections and their subsections...
+      ...as well as different ordering of Heading vs Subsection will allow solid choice of which side to place a section heading on
+         -Though we will need to account for Pagination measurements, section widths, uniform displaying of headers in shared containers, etc
+      -Theoretically, no database or route changes will be needed.
+
+PREVIOUSLY:
+
+-Added ability to add subsections with icon next to settings button
    -Also can now delete fields and delete subsections from settings modal
 
 -NEXT UP:

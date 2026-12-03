@@ -1,6 +1,7 @@
 .sectionContainerDiv {
   position: relative;
   height: min-content;
+  max-width: 100%;
 }
 
 /* Page fragments use only the resume inset, overriding resolved inline offsets. */
