@@ -19,6 +19,7 @@ export default function PreviewSection({
     .filter(Boolean);
   const side = section.layout?.heading?.side ?? "top";
   const isSideHeading = side === "left" || side === "right";
+  const headingGap = layout.gap?.header || "0rem";
   const headingFirst = side === "top" || side === "left";
   const gapMargin = {
     top: "marginBottom", bottom: "marginTop",
@@ -31,9 +32,10 @@ export default function PreviewSection({
       data-heading-side={side}
       data-heading-share-width={container.type === "column"}
       style={{
-        [gapMargin]: layout.gap?.header || "0rem",
+        [gapMargin]: isSideHeading ? `calc(${headingGap} * 2)` : headingGap,
         ...(isSideHeading && {
           flex: "0 0 auto", width: "var(--section-heading-width, auto)",
+          alignSelf: section.layout?.heading?.alignment ?? "flex-start",
         }),
       }}
     >

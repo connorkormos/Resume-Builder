@@ -71,6 +71,7 @@ const SlateHeading = ({ section }) => {
   if (!section.value) return null;
 
   const headingSide = section.layout?.heading?.side ?? "top";
+  const headingAlignment = section.layout?.heading?.alignment ?? 'flex-start';
   const resumeGapHeader = resumeLayout?.gap?.header || '0rem';
 
   const headingMarginStyling = {
@@ -81,7 +82,7 @@ const SlateHeading = ({ section }) => {
   }
 
   const headingFlexStyling = (headingSide === "left" || headingSide === "right"
-    ? { flex: "0 0 auto", width: "var(--section-heading-width, auto)", whiteSpace: "pre" }
+    ? { flex: "0 0 auto", width: "var(--section-heading-width, auto)", whiteSpace: "pre", alignSelf: headingAlignment }
     : {}
   );
 

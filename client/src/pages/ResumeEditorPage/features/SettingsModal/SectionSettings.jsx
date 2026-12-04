@@ -67,6 +67,20 @@ const SectionSettings = () => {
     );
   };
 
+  const updateHeadingAlignment = (newAlignment) => {
+    if (newAlignment === (section.layout?.heading?.alignment ?? "flex-start")) return;
+    dispatch(
+      updateSection({
+        id: section.id,
+        layout: {
+          heading: {
+            alignment: newAlignment
+          }
+        },
+      }),
+    );
+  };
+
   return (
     <div className={styles.settingsModalWrapper}>
       <h2 className={styles.settingsModalHeader}>{section.label} Settings:</h2>
@@ -81,20 +95,35 @@ const SectionSettings = () => {
           />
         </label>
       </div>
-        <label className="flexRow" htmlFor="sectionHeadingPlacement">
-          Section Heading Placement:
+      <label className="flexRow" htmlFor="sectionHeadingPlacement">
+        Section Heading Placement:
+        <select
+          id="sectionHeadingPlacement"
+          className="inputMain"
+          value={section.layout?.heading?.side ?? "top"}
+          onChange={(e) => updateHeadingPlacement(e.target.value)}
+        >
+          <option value="top">Top</option>
+          <option value="bottom">Bottom</option>
+          <option value="left">Left</option>
+          <option value="right">Right</option>
+        </select>
+      </label>
+      {(section.layout?.heading?.side === 'left' || section.layout?.heading?.side === 'right') && (
+        <label className="flexRow" htmlFor="sectionHeadingAlignment">
+          Heading Alignment:
           <select
-            id="sectionHeadingPlacement"
+            id="sectionHeadingAlignment"
             className="inputMain"
-            value={section.layout?.heading?.side ?? "top"}
-            onChange={(e) => updateHeadingPlacement(e.target.value)}
+            value={section.layout?.heading?.alignment ?? "flex-start"}
+            onChange={(e) => updateHeadingAlignment(e.target.value)}
           >
-            <option value="top">Top</option>
-            <option value="bottom">Bottom</option>
-            <option value="left">Left</option>
-            <option value="right">Right</option>
+            <option value="flex-start">Top</option>
+            <option value="center">Middle</option>
+            <option value="flex-end">Bottom</option>
           </select>
         </label>
+      )}
       <div className="flexColumn">
         <h3>Advanced Orientation:</h3>
         <label htmlFor="flex-direction-select" className="flexRow">
