@@ -83,7 +83,7 @@ const SectionSettings = () => {
 
   return (
     <div className={styles.settingsModalWrapper}>
-      <h2 className={styles.settingsModalHeader}>{section.label} Settings:</h2>
+      <h2 className={styles.settingsModalHeader}>{section.label} Section Settings:</h2>
       <div className="flexRow">
         <label className="flexRow" htmlFor="hideOrShowHeading">
           Show {section.label} Heading:
@@ -95,39 +95,43 @@ const SectionSettings = () => {
           />
         </label>
       </div>
-      <label className="flexRow" htmlFor="sectionHeadingPlacement">
-        Section Heading Placement:
-        <select
-          id="sectionHeadingPlacement"
-          className="inputMain"
-          value={section.layout?.heading?.side ?? "top"}
-          onChange={(e) => updateHeadingPlacement(e.target.value)}
-        >
-          <option value="top">Top</option>
-          <option value="bottom">Bottom</option>
-          <option value="left">Left</option>
-          <option value="right">Right</option>
-        </select>
-      </label>
-      {(section.layout?.heading?.side === 'left' || section.layout?.heading?.side === 'right') && (
-        <label className="flexRow" htmlFor="sectionHeadingAlignment">
-          Heading Alignment:
-          <select
-            id="sectionHeadingAlignment"
-            className="inputMain"
-            value={section.layout?.heading?.alignment ?? "flex-start"}
-            onChange={(e) => updateHeadingAlignment(e.target.value)}
-          >
-            <option value="flex-start">Top</option>
-            <option value="center">Middle</option>
-            <option value="flex-end">Bottom</option>
-          </select>
-        </label>
+      {section.showHeading === true && (
+        <div className={styles.sectionHeadingLayoutDropdownsWrapper}>
+          <label className={styles.sectionHeadingLayoutRow} htmlFor="sectionHeadingPlacement">
+            Heading Placement:
+            <select
+              id="sectionHeadingPlacement"
+              className="inputMain"
+              value={section.layout?.heading?.side ?? "top"}
+              onChange={(e) => updateHeadingPlacement(e.target.value)}
+            >
+              <option value="top">Top</option>
+              <option value="bottom">Bottom</option>
+              <option value="left">Left</option>
+              <option value="right">Right</option>
+            </select>
+          </label>
+          {(section.layout?.heading?.side === 'left' || section.layout?.heading?.side === 'right') && (
+            <label className={styles.sectionHeadingLayoutRow} htmlFor="sectionHeadingAlignment">
+              Heading Alignment:
+              <select
+                id="sectionHeadingAlignment"
+                className="inputMain"
+                value={section.layout?.heading?.alignment ?? "flex-start"}
+                onChange={(e) => updateHeadingAlignment(e.target.value)}
+              >
+                <option value="flex-start">Top</option>
+                <option value="center">Middle</option>
+                <option value="flex-end">Bottom</option>
+              </select>
+            </label>
+          )}
+        </div>
       )}
       <div className="flexColumn">
         <h3>Advanced Orientation:</h3>
         <label htmlFor="flex-direction-select" className="flexRow">
-          Columns:
+          Columns Per Subsection:
           <button className="buttonMain" onClick={() => updateColumnCount(gridColumnsInput - 1)}>
             -
           </button>
