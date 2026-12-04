@@ -86,7 +86,7 @@ const SectionSettings = () => {
       <h2 className={styles.settingsModalHeader}>{section.label} Settings:</h2>
       <div className="flexRow">
         <label className="flexRow" htmlFor="hideOrShowHeading">
-          Show Section {section.label} Heading:
+          Show {section.label} Heading:
           <input
             id="hideOrShowHeading"
             type="checkbox"

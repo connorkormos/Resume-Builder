@@ -349,7 +349,9 @@ export default function useResumePagination(pageRefMap) {
       } finally {
         host.remove();
       }
-      if (Object.keys(patch).length) dispatch(updateResume(patch));
+      if (Object.keys(patch).length) {
+        dispatch({ ...updateResume(patch), meta: { source: 'pagination' } });
+      }
     };
     const schedule = () => {
       if (!stopped && frame === null) frame = requestAnimationFrame(measure);
