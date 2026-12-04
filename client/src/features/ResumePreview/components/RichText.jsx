@@ -12,7 +12,7 @@ const typography = (styling) => ({
 });
 
 // Saved Slate nodes become plain HTML; no editor, store, or drag handlers.
-export default function RichText({ value, styling, gap }) {
+export default function RichText({ value, styling, gap, noWrap = false }) {
   const renderNode = (node, index) => {
     if (typeof node.text === "string") {
       let text = node.text;
@@ -90,7 +90,7 @@ export default function RichText({ value, styling, gap }) {
     <div
       style={{
         ...typography(styling),
-        whiteSpace: "pre-wrap",
+        whiteSpace: noWrap ? "pre" : "pre-wrap",
         overflowWrap: "break-word",
       }}
     >

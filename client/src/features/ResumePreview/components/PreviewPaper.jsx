@@ -1,11 +1,17 @@
+import { useRef } from 'react';
+import useSharedHeadingWidths from '@/features/Slate/hooks/useSharedHeadingWidths.js';
 import { resolveResumePresentation } from '@/utils/resumePresentation.js';
 import PreviewContainer from './PreviewContainer';
 
 export default function PreviewPaper({ resume }) {
+  const paperRef = useRef(null);
+  const pageRefMap = useRef(new Map([[0, paperRef]]));
+  useSharedHeadingWidths(pageRefMap);
+
   const presentation = resolveResumePresentation(resume);
   const normalizedResume = { ...resume, layout: presentation.resumeLayout };
   return (
-    <div style={presentation.pageStyle}>
+    <div ref={paperRef} style={presentation.pageStyle}>
       {presentation.containerIds.map(id => (
         <PreviewContainer
           key={id}

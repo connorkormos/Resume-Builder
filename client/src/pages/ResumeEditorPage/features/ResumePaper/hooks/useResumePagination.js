@@ -169,8 +169,10 @@ function calculateAssignments(resume, sourcePage, templates, host) {
     section.style.paddingBottom = completesSection
       ? templates.sections.get(sectionId).style.paddingBottom
       : '0px';
-    // Section.jsx renders the heading and subsections in this inner wrapper.
-    const wrapper = section.querySelector('[data-section-id]') || section;
+    // Keep content inside its own wrapper so all heading sides match the editor.
+    // The cloned heading retains its margins and measured shared-width variable.
+    const wrapper = section.querySelector('[data-section-content]')
+      || section.querySelector('[data-section-id]') || section;
     if (candidate) wrapper.append(candidate);
     return {
       page, section,
