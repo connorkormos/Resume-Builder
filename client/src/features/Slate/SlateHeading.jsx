@@ -71,12 +71,13 @@ const SlateHeading = ({ section }) => {
   if (!section.value) return null;
 
   const headingSide = section.layout?.heading?.side ?? "top";
+  const resumeGapHeader = resumeLayout?.gap?.header || '0rem';
 
   const headingMarginStyling = {
-    marginTop: headingSide === "bottom" ? resumeLayout?.gap?.header || '0rem' : '0rem',
-    marginBottom: headingSide === "top" ? resumeLayout?.gap?.header || '0rem' : '0rem',
-    marginLeft: headingSide === "right" ? resumeLayout?.gap?.header || '0rem' : '0rem',
-    marginRight: headingSide === "left" ? resumeLayout?.gap?.header || '0rem' : '0rem',
+    marginTop: headingSide === "bottom" ? resumeGapHeader : '0rem',
+    marginBottom: headingSide === "top" ? resumeGapHeader : '0rem',
+    marginLeft: headingSide === "right" ? `calc(${resumeGapHeader} * 2)` : '0rem',
+    marginRight: headingSide === "left" ? `calc(${resumeGapHeader} * 2)` : '0rem',
   }
 
   const headingFlexStyling = (headingSide === "left" || headingSide === "right"
