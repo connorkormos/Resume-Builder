@@ -93,9 +93,9 @@ export default function FieldSettings({ fieldId, index, gridColumnsInput }) {
             >
                 X
             </button>
-            <div className="flexColumn">
+            <div className={styles.fieldSettingsOptions}>
                 {(currentColumn !== 1 || fieldIsNewRow) && (
-                    <div className="flexRow">
+                    <div className={styles.fieldSettingsOptionRow}>
                         <input
                             type="checkbox"
                             checked={fieldIsNewRow}
@@ -115,7 +115,7 @@ export default function FieldSettings({ fieldId, index, gridColumnsInput }) {
                     </div>
                 )}
                 {(isLastItemInIncompleteRow || isOnlyItemInRow) && (
-                    <div className="flexRow">
+                    <div className={styles.fieldSettingsOptionRow}>
                         <input
                             type="checkbox"
                             checked={fieldShouldFillRow}

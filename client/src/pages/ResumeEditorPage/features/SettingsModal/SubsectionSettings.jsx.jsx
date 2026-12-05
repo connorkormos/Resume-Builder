@@ -60,24 +60,19 @@ export default function SubsectionSettings ({ section, gridColumnsInput }) {
 
   return (
     <>
-      <div className="settingsModalWrapper">
+      <div className={styles.subsectionSettingsWrapper}>
         {/* Advanced Orientation (Check Box to Start a New Row): */}
         {section.subsectionIds.map((subsectionId, index) => {
           const subsection = subsectionsById[subsectionId];
           return (
-            <div key={subsectionId}>
-              <p style={{ textAlign: "center", fontSize: "125%", marginBottom: "0.5rem" }}>
+            <div key={subsectionId} className={styles.subsectionSettingsGroup}>
+              <p className={styles.subsectionSettingsHeader}>
                 Subsection {index + 1}
               </p>
               <div
                 className={styles.fieldGridWrapper}
                 style={{
-                  display: "grid",
                   gridTemplateColumns: `repeat(${gridColumnsInput}, 1fr)`,
-                  backgroundColor: "var(--background-toolbar)",
-                  border: "var(--border-main)",
-                  borderRadius: "var(--border-radius-main)",
-                  gap: "1px",
                 }}
               >
                 {subsection.fieldIds.map((fieldId, index) => {

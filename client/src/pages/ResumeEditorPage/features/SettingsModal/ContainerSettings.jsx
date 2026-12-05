@@ -26,13 +26,12 @@ export default function ContainerSettings() {
   };
   return (
     <div className={styles.settingsModalWrapper}>
-      <h2>Container Settings</h2>
+      <h2 className={styles.settingsModalHeader}>Container Settings</h2>
       <div className={styles.settingsModalRow}>
         <label className={styles.settingsModalLabel}>
           Container Type
         </label>
         <select
-          style={{ backgroundColor: 'var(--background-main)' }}
           value={!isRow && container.spanFullPage ? 'sidebar' : container.type}
           onChange={event => changeType(event.target.value)}
         >
@@ -44,7 +43,7 @@ export default function ContainerSettings() {
       {/* <p>{isRow
         ? 'Rows sit above or below the columns and span the width between sidebars. Sections inside stack vertically.'
         : 'Columns sit side by side. Sections inside stack vertically.'}</p> */}
-      <div className={`${styles.settingsModalRow} flexRow`}>
+      <div className={styles.settingsModalRow}>
         <button
           type="button"
           className="buttonMain"

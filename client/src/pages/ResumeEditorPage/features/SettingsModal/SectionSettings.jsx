@@ -84,8 +84,8 @@ const SectionSettings = () => {
   return (
     <div className={styles.settingsModalWrapper}>
       <h2 className={styles.settingsModalHeader}>{section.label} Section Settings:</h2>
-      <div className="flexRow">
-        <label className="flexRow" htmlFor="hideOrShowHeading">
+      <div className={styles.settingsModalGroup}>
+        <label className={styles.settingsModalRow} htmlFor="hideOrShowHeading">
           Show {section.label} Heading:
           <input
             id="hideOrShowHeading"
@@ -94,55 +94,54 @@ const SectionSettings = () => {
             onChange={() => hideOrShowHeading()}
           />
         </label>
-      </div>
-      {section.showHeading === true && (
-        <div className={styles.sectionHeadingLayoutDropdownsWrapper}>
-          <label className={styles.sectionHeadingLayoutRow} htmlFor="sectionHeadingPlacement">
-            Heading Placement:
-            <select
-              id="sectionHeadingPlacement"
-              className="inputMain"
-              value={section.layout?.heading?.side ?? "top"}
-              onChange={(e) => updateHeadingPlacement(e.target.value)}
-            >
-              <option value="top">Top</option>
-              <option value="bottom">Bottom</option>
-              <option value="left">Left</option>
-              <option value="right">Right</option>
-            </select>
-          </label>
-          {(section.layout?.heading?.side === 'left' || section.layout?.heading?.side === 'right') && (
-            <label className={styles.sectionHeadingLayoutRow} htmlFor="sectionHeadingAlignment">
-              Heading Alignment:
+        {section.showHeading === true && (
+          <div className={styles.sectionHeadingLayoutDropdownsWrapper}>
+            <label className={styles.sectionHeadingLayoutRow} htmlFor="sectionHeadingPlacement">
+              Heading Placement:
               <select
-                id="sectionHeadingAlignment"
+                id="sectionHeadingPlacement"
                 className="inputMain"
-                value={section.layout?.heading?.alignment ?? "flex-start"}
-                onChange={(e) => updateHeadingAlignment(e.target.value)}
+                value={section.layout?.heading?.side ?? "top"}
+                onChange={(e) => updateHeadingPlacement(e.target.value)}
               >
-                <option value="flex-start">Top</option>
-                <option value="center">Middle</option>
-                <option value="flex-end">Bottom</option>
+                <option value="top">Top</option>
+                <option value="bottom">Bottom</option>
+                <option value="left">Left</option>
+                <option value="right">Right</option>
               </select>
             </label>
-          )}
-        </div>
-      )}
-      <div className="flexColumn">
+            {(section.layout?.heading?.side === 'left' || section.layout?.heading?.side === 'right') && (
+              <label className={styles.sectionHeadingLayoutRow} htmlFor="sectionHeadingAlignment">
+                Heading Alignment:
+                <select
+                  id="sectionHeadingAlignment"
+                  className="inputMain"
+                  value={section.layout?.heading?.alignment ?? "flex-start"}
+                  onChange={(e) => updateHeadingAlignment(e.target.value)}
+                >
+                  <option value="flex-start">Top</option>
+                  <option value="center">Middle</option>
+                  <option value="flex-end">Bottom</option>
+                </select>
+              </label>
+            )}
+          </div>
+        )}
+      </div>
+      <div className={styles.settingsModalGroup}>
         <h3>Advanced Orientation:</h3>
-        <label htmlFor="flex-direction-select" className="flexRow">
+        <label htmlFor="flex-direction-select" className={styles.settingsModalRow}>
           Columns Per Subsection:
           <button className="buttonMain" onClick={() => updateColumnCount(gridColumnsInput - 1)}>
             -
           </button>
           <input
-            className="inputMain"
+            className={`${styles.settingsModalColumnCountInput} inputMain`}
             type="number"
             value={gridColumnsInput}
             onChange={(e) => {
               updateColumnCount(Number(e.target.value));
             }}
-            style={{ width: "3rem" }}
           />
           <button className="buttonMain" onClick={() => updateColumnCount(gridColumnsInput + 1)}>
             +
