@@ -114,8 +114,8 @@ const Section = ({ section, index, presentation, orderedSectionIds, resumePageNu
     setIsSettingsModalOpen(!isSettingsModalOpen);
   };
 
-  const handleAddSubsection = async () => {
-    const subsectionData = await addSubsectionToApi(section.id);
+  const handleAddSubsection = async (sectionId) => {
+    const subsectionData = await addSubsectionToApi(sectionId);
     if (!subsectionData) {
       return;
     }
@@ -181,17 +181,17 @@ const Section = ({ section, index, presentation, orderedSectionIds, resumePageNu
           )}
         </div>
         {/* </span> */}
-        <div className={styles.addSubsectionIconWrapper}>
+        {/* <div className={styles.addSubsectionIconWrapper}>
           <MdAdd
             className={styles.addSubsectionIcon}
-            onClick={handleAddSubsection}
+            onClick={() => handleAddSubsection(section.id)}
             onMouseEnter={() => setShowAddSubsectionTooltip(true)}
             onMouseLeave={() => setShowAddSubsectionTooltip(false)}
           />
           {showAddSubsectionTooltip && (
             <div className={styles.sectionTooltip}>Add Subsection</div>
           )}
-        </div>
+        </div> */}
       </div>
 
       <div
@@ -255,6 +255,7 @@ const Section = ({ section, index, presentation, orderedSectionIds, resumePageNu
           container={container}
           paperRef={paperRef}
           toolbarRect={toolbarRect}
+          handleAddSubsection={handleAddSubsection}
         />
       )}
       {sectionBorder?.top && (

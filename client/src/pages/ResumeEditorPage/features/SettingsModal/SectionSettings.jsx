@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import SubsectionSettings from "./SubsectionSettings.jsx";
 
@@ -7,8 +7,9 @@ import { updateSection } from "@/store/resumeSlice.js";
 
 import styles from "./SettingsModal.module.css";
 
-const SectionSettings = () => {
+const SectionSettings = ({ handleAddSubsection }) => {
   const dispatch = useDispatch();
+  const [isAddingSubsection, setIsAddingSubsection] = useState(false);
 
   const activeSectionIds = useSelector((state) => state.resume.present.activeSectionIds);
   const section = useSelector(
@@ -29,6 +30,15 @@ const SectionSettings = () => {
   if (!section) {
     return null;
   }
+
+  const addSubsection = async () => {
+    setIsAddingSubsection(true);
+    try {
+      await handleAddSubsection(section.id);
+    } finally {
+      setIsAddingSubsection(false);
+    }
+  };
 
   const hideOrShowHeading = () => {
     const newShowHeadingValue = !section.showHeading;
@@ -171,6 +181,16 @@ const SectionSettings = () => {
             gridColumnsInput={gridColumnsInput}
           />
         ))}
+      </div>
+      <div className={styles.subsectionSettingsRowWrapper}>
+        <button
+          type="button"
+          className={styles.addSubsectionButton}
+          disabled={isAddingSubsection}
+          onClick={addSubsection}
+        >
+          {isAddingSubsection ? "Adding…" : "+ Add Subsection"}
+        </button>
       </div>
     </div>
   );

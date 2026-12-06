@@ -343,21 +343,27 @@ form.settingsModalRow {
 
 .subsectionSettingsRowWrapper {
    display: flex;
-   justify-content: flex-end;
+   justify-content: center;
    margin-top: 0.5rem;
 
    .addSubsectionButton {
       padding: 0.5rem 1rem;
-      background: rgba(196, 193, 232, 0.12);
-      border: 1px solid rgba(196, 193, 232, 0.3);
+      background: #28466d;
+      border: 1px solid #5379a7;
       border-radius: 0.5rem;
-      color: #e0deef;
+      color: #eaf4ff;
       font-size: 0.875rem;
+      font-weight: 600;
       cursor: pointer;
 
-      &:hover {
-         background: rgba(196, 193, 232, 0.2);
-         border-color: var(--settings-accent);
+      &:hover:not(:disabled) {
+         background: #345982;
+         border-color: #80a9d9;
+      }
+
+      &:disabled {
+         opacity: 0.55;
+         cursor: wait;
       }
    }
 

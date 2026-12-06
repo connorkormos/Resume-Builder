@@ -10,7 +10,7 @@ import SectionSettings from "./SectionSettings";
 
 import styles from "./SettingsModal.module.css";
 
-const SettingsModal = ({ isSettingsModalOpen, setIsSettingsModalOpen, paperRef, toolbarRect }) => {
+const SettingsModal = ({ isSettingsModalOpen, setIsSettingsModalOpen, paperRef, toolbarRect, handleAddSubsection }) => {
   const isMobile = useMediaQuery("(max-width: 768px)");
   const anchorRef = useRef(null);
   const modalRef = useRef(null);
@@ -84,7 +84,7 @@ const SettingsModal = ({ isSettingsModalOpen, setIsSettingsModalOpen, paperRef, 
             />
             
             <ContainerSettings />
-            <SectionSettings setIsSettingsModalOpen={setIsSettingsModalOpen} />
+            <SectionSettings setIsSettingsModalOpen={setIsSettingsModalOpen} handleAddSubsection={handleAddSubsection} />
           </div>
         </>,
         portalTarget,
