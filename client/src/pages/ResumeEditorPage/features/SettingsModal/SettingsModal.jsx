@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef } from "react";
+import { useElementRect } from "@/hooks/useElementRect";
 import { createPortal } from "react-dom";
 
 import { MdClose } from "react-icons/md";
@@ -9,11 +10,12 @@ import SectionSettings from "./SectionSettings";
 
 import styles from "./SettingsModal.module.css";
 
-const SettingsModal = ({ isSettingsModalOpen, setIsSettingsModalOpen }) => {
+const SettingsModal = ({ isSettingsModalOpen, setIsSettingsModalOpen, paperRef, toolbarRect }) => {
   const isMobile = useMediaQuery("(max-width: 768px)");
   const anchorRef = useRef(null);
   const modalRef = useRef(null);
   const portalTarget = document.getElementById("resume-editor") ?? document.body;
+  const paperRect = useElementRect(paperRef);
 
   useEffect(() => {
     if (!isSettingsModalOpen) return;
@@ -32,31 +34,28 @@ const SettingsModal = ({ isSettingsModalOpen, setIsSettingsModalOpen }) => {
   }, [isSettingsModalOpen, setIsSettingsModalOpen]);
 
   useLayoutEffect(() => {
-    if (!isSettingsModalOpen) return;
+    const modal = modalRef.current;
+    if (!isSettingsModalOpen || isMobile || !modal || !paperRect) return;
 
     const updatePosition = () => {
-      if (isMobile) return;
+      const gap = 16;
+      const { clientWidth, clientHeight } = document.documentElement;
+      const toolbarBottom = toolbarRect?.bottom ?? 0;
+      const left = paperRect.right + gap;
+      const top = paperRect.top <= toolbarBottom ? toolbarBottom + gap : paperRect.top;
+      const availableWidth = Math.max(0, clientWidth - left - gap);
+      const maxHeight = Math.max(0, clientHeight - top - gap);
 
-      const modal = modalRef.current;
-      const anchor = anchorRef.current.getBoundingClientRect();
-      const parent = modal.offsetParent?.getBoundingClientRect() ?? { left: 0, top: 0 };
-      const left = Math.max(16, anchor.left);
-      const availableWidth = Math.max(0, document.documentElement.clientWidth - left - 16);
-
-      // Position in the editor's coordinates, but constrain width in viewport coordinates.
-      modal.style.setProperty("--settings-left", `${left - parent.left}px`);
+      modal.style.setProperty("--settings-left", `${left}px`);
       modal.style.setProperty("--settings-available-width", `${availableWidth}px`);
-
-      // Wrapping can change the height, so measure after applying the width constraint.
-      const { height } = modal.getBoundingClientRect();
-      const top = Math.max(16, Math.min(anchor.top, window.innerHeight - height - 16));
-      modal.style.setProperty("--settings-top", `${top - parent.top}px`);
+      modal.style.setProperty("--settings-top", `${top}px`);
+      modal.style.setProperty("--settings-max-height", `${maxHeight}px`);
     };
 
     updatePosition();
     window.addEventListener("resize", updatePosition);
     return () => window.removeEventListener("resize", updatePosition);
-  }, [isSettingsModalOpen, portalTarget, isMobile]);
+  }, [isSettingsModalOpen, portalTarget, isMobile, paperRect, toolbarRect]);
 
   return (
     <>

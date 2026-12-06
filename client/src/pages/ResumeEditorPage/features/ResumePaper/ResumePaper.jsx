@@ -199,6 +199,8 @@ const ResumePaper = forwardRef(function ResumePaper(props, ref) {
         resizeTrackId={resolvedLayout.resizeTrackByContainerId[containerId]}
         onResizeWithKeyboard={resizeWithKeyboard}
         resumePageNumber={resumePageNumber}
+        paperRef={editorRef}
+        toolbarRect={toolbarRect}
       />
     );
   });

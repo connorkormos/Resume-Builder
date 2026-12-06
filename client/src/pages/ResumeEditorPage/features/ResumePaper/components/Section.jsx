@@ -45,7 +45,7 @@ const sectionPointerSensor = PointerSensor.configure({
 
 const sectionSensors = [sectionPointerSensor, KeyboardSensor];
 
-const Section = ({ section, index, presentation, orderedSectionIds, resumePageNumber }) => {
+const Section = ({ section, index, presentation, orderedSectionIds, resumePageNumber, paperRef, toolbarRect }) => {
 
   // console.log("SECTION PRESENTATION: ", presentation);
   const container = useSelector((state) => state.resume.present.containers.byId[section.containerId]);
@@ -253,6 +253,8 @@ const Section = ({ section, index, presentation, orderedSectionIds, resumePageNu
           isSettingsModalOpen={isSettingsModalOpen}
           setIsSettingsModalOpen={setIsSettingsModalOpen}
           container={container}
+          paperRef={paperRef}
+          toolbarRect={toolbarRect}
         />
       )}
       {sectionBorder?.top && (

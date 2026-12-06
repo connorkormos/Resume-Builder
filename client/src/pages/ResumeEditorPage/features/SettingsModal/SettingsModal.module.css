@@ -36,7 +36,7 @@
 }
 
 .settingsModalOverlayDiv {
-   position: fixed;
+   /* position: fixed; */
    inset: 0;
    background: transparent;
    z-index: calc(var(--z-modal) - 1);
@@ -52,12 +52,16 @@
    --settings-accent: #c4c1e8;
    --settings-border: rgba(255, 255, 255, 0.12);
    --settings-muted: #bcbcc3;
-   position: absolute;
+   /* position: absolute; */
+   position: fixed;
    overflow: auto;
    gap: 0.75rem;
 
    width: max-content;
-   max-height: calc(100dvh - 2rem);
+   /* max-height: calc(100dvh - 2rem); */
+   /* max-height: calc(100dvh - var(--height-toolbar) * 2); */
+   max-height: var(--settings-max-height, calc(100dvh - 2rem));
+   /* height: clamp(50dvh, max-content, 90dvh); */
    word-break: break-word;
 
    padding: 2.75rem 0.75rem 0.75rem;
@@ -65,6 +69,8 @@
    max-width: min(100vw, var(--settings-available-width, 100vw));
 
    top: var(--settings-top, 0px);
+   /* top: 0; */
+   /* top: calc(var(--height-toolbar) * 2); */
 
    color: #f3f3f6;
    font-size: 1rem;
@@ -242,18 +248,6 @@ form.settingsModalRow {
    font-size: 125%;
    font-weight: 600;
    margin-bottom: 0.25rem;
-}
-
-/* Chrome, Safari, Edge, Opera */
-.settingsModalContainerDiv input::-webkit-outer-spin-button,
-.settingsModalContainerDiv input::-webkit-inner-spin-button {
-   -webkit-appearance: none;
-   margin: 0;
-}
-
-/* Firefox */
-.settingsModalContainerDiv input[type=number] {
-   -moz-appearance: textfield;
 }
 
 .fieldGridWrapper {

@@ -206,6 +206,17 @@ a {
   background: var(--background-main);
 }
 
+/* Preserve the app-wide number-input appearance independently of modal styles. */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
 /** SLATE SPECIFIC STYLING **/
 
 /* Prevents Slate Editors from inheriting weird outlines */

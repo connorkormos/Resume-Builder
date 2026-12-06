@@ -20,6 +20,8 @@ const Container = ({
   onStartResize,
   onResizeWithKeyboard,
   resumePageNumber,
+  paperRef,
+  toolbarRect,
 }) => {
   const { ref } = useDroppable({
     id: container.id,
@@ -66,6 +68,8 @@ const Container = ({
         presentation={sectionPresentations[sectionId]}
         orderedSectionIds={renderedIds}
         resumePageNumber={resumePageNumber}
+        paperRef={paperRef}
+        toolbarRect={toolbarRect}
       />
     );
   });
