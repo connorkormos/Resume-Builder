@@ -1,6 +1,6 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import SubsectionSettings from "./SubsectionSettings.jsx.jsx";
+import SubsectionSettings from "./SubsectionSettings.jsx";
 
 import { updateSection } from "@/store/resumeSlice.js";
 
@@ -14,6 +14,17 @@ const SectionSettings = () => {
   const section = useSelector(
     (state) => state.resume.present.sections.byId[activeSectionIds?.[0]],
   );
+  const subsectionsById = useSelector((state) => state.resume.present.subsections.byId);
+  const sectionId = section?.id;
+  const sectionDisplay = section?.layout?.display;
+
+  useEffect(() => {
+    if (sectionId == null || sectionDisplay === "grid") return;
+    dispatch(updateSection({
+      id: sectionId,
+      layout: { display: "grid", grid: { columns: 1 } },
+    }));
+  }, [dispatch, sectionId, sectionDisplay]);
 
   if (!section) {
     return null;
@@ -150,7 +161,17 @@ const SectionSettings = () => {
         </label>
 
       </div>
-      <SubsectionSettings section={section} gridColumnsInput={gridColumnsInput} />
+      <div className={styles.subsectionSettingsWrapper}>
+        {section.subsectionIds.map((subsectionId, index) => (
+          <SubsectionSettings
+            key={subsectionId}
+            subsection={subsectionsById[subsectionId]}
+            index={index}
+            sectionTitle={section.title}
+            gridColumnsInput={gridColumnsInput}
+          />
+        ))}
+      </div>
     </div>
   );
 };

@@ -235,6 +235,7 @@ form.settingsModalRow {
 /* Space around subsection grids; the field grid's own layout stays independent. */
 .subsectionSettingsWrapper {
    gap: 1.5rem;
+   max-width: 100%;
 }
 
 .subsectionSettingsGroup {
@@ -244,10 +245,14 @@ form.settingsModalRow {
 }
 
 .subsectionSettingsHeader {
+   display: flex;
+   justify-content: space-between;
+   gap: 1rem;
+   align-items: center;
    text-align: left;
    font-size: 125%;
    font-weight: 600;
-   margin-bottom: 0.25rem;
+   margin-bottom: 0.5rem;
 }
 
 .fieldGridWrapper {
@@ -284,6 +289,8 @@ form.settingsModalRow {
          font-size: 0.875rem;
          font-weight: 600;
          line-height: 1.5rem;
+         /* max-width: 75%; */
+         /* max-width: 10rem; */
       }
 
       .deleteFieldButton {
