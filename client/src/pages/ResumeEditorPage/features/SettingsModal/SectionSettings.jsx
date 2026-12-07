@@ -151,25 +151,27 @@ const SectionSettings = ({ handleAddSubsection }) => {
       </div>
       <div className={styles.settingsModalGroup}>
         <h3>Advanced Orientation:</h3>
+
         <label htmlFor="flex-direction-select" className={styles.settingsModalRow}>
           Columns Per Subsection:
-          <button className="buttonMain" onClick={() => updateColumnCount(gridColumnsInput - 1)}>
-            -
-          </button>
-          <input
-            className={`${styles.settingsModalColumnCountInput} inputMain`}
-            type="number"
-            value={gridColumnsInput}
-            onChange={(e) => {
-              updateColumnCount(Number(e.target.value));
-            }}
-          />
-          <button className="buttonMain" onClick={() => updateColumnCount(gridColumnsInput + 1)}>
-            +
-          </button>
+          <div className={styles.settingsModalRow}>
 
+            <button className="buttonMain" onClick={() => updateColumnCount(gridColumnsInput - 1)}>
+              -
+            </button>
+            <input
+              className={`${styles.settingsModalColumnCountInput} inputMain`}
+              type="number"
+              value={gridColumnsInput}
+              onChange={(e) => {
+                updateColumnCount(Number(e.target.value));
+              }}
+            />
+            <button className="buttonMain" onClick={() => updateColumnCount(gridColumnsInput + 1)}>
+              +
+            </button>
+          </div>
         </label>
-
       </div>
       <div className={styles.subsectionSettingsWrapper}>
         {section.subsectionIds.map((subsectionId, index) => (

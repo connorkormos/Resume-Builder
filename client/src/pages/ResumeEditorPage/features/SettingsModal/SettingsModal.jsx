@@ -83,8 +83,12 @@ const SettingsModal = ({ isSettingsModalOpen, setIsSettingsModalOpen, paperRef, 
               onClick={() => setIsSettingsModalOpen(false)}
             />
             
-            <ContainerSettings />
-            <SectionSettings setIsSettingsModalOpen={setIsSettingsModalOpen} handleAddSubsection={handleAddSubsection} />
+            <div className={styles.settingsModalScrollArea}>
+            <div className={styles.settingsModalScrollArea}>
+              <ContainerSettings />
+              <SectionSettings setIsSettingsModalOpen={setIsSettingsModalOpen} handleAddSubsection={handleAddSubsection} />
+            </div>
+            </div>
           </div>
         </>,
         portalTarget,

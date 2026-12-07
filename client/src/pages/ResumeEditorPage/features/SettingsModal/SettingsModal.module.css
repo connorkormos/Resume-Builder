@@ -25,6 +25,8 @@
 }
 
 .settingsModalContainerDiv,
+.settingsModalScrollArea,
+.settingsModalScrollArea,
 .settingsModalWrapper,
 .settingsModalGroup,
 .sectionHeadingLayoutDropdownsWrapper,
@@ -52,16 +54,11 @@
    --settings-accent: #c4c1e8;
    --settings-border: rgba(255, 255, 255, 0.12);
    --settings-muted: #bcbcc3;
-   /* position: absolute; */
    position: fixed;
-   overflow: auto;
-   gap: 0.75rem;
+   overflow: hidden;
 
    width: max-content;
-   /* max-height: calc(100dvh - 2rem); */
-   /* max-height: calc(100dvh - var(--height-toolbar) * 2); */
    max-height: var(--settings-max-height, calc(100dvh - 2rem));
-   /* height: clamp(50dvh, max-content, 90dvh); */
    word-break: break-word;
 
    padding: 2.75rem 0.75rem 0.75rem;
@@ -69,8 +66,6 @@
    max-width: min(100vw, var(--settings-available-width, 100vw));
 
    top: var(--settings-top, 0px);
-   /* top: 0; */
-   /* top: calc(var(--height-toolbar) * 2); */
 
    color: #f3f3f6;
    font-size: 1rem;
@@ -81,8 +76,6 @@
 
    background: linear-gradient(145deg, #29292e, #1e1e21 55%);
    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.25);
-   scrollbar-width: thin;
-   scrollbar-color: #62626a transparent;
    z-index: var(--z-modal);
 
    .closeSettingsModalButton {
@@ -103,6 +96,25 @@
    }
 }
 
+.settingsModalScrollArea {
+   min-height: 0;
+   min-width: 0;
+   overflow: hidden;
+}
+
+.settingsModalScrollArea {
+   min-height: 0;
+   min-width: 0;
+   overflow: auto;
+   gap: 0.75rem;
+   scrollbar-width: thin;
+   scrollbar-color: #62626a transparent;
+}
+
+.settingsModalScrollArea > * {
+   flex-shrink: 0;
+}
+
 @media (max-width: 768px) {
    .settingsModalContainerDiv {
       position: fixed;
@@ -112,6 +124,7 @@
       margin: 0 auto;
       height: fit-content;
       max-width: calc(100vw - 2rem);
+      max-height: calc(100dvh - 2rem);
    }
 }
 
