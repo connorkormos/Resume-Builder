@@ -4,6 +4,7 @@
   height: 100%;
   width: 100%;
   color: white;
+  z-index: var(--z-paper);
   
   .marginRulerTopWrapper {
     position: fixed;
@@ -13,7 +14,6 @@
     display: flex;
     justify-content: space-between;
     background-color: grey;
-    z-index: var(--z-modal);
     
     .topMarginRulerSpan {
       font-size: 0.5rem;

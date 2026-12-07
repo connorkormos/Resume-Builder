@@ -71,9 +71,11 @@
   
   --z-base: 0;
   --z-main: 99;
-  --z-navbar: 100;
   
   --z-sticky: 100;
+  --z-paper: 200;
+  --z-navbar: 300;
+  --z-toolbar: 300;
   --z-dropdown: 500;
   --z-modal: 1000;
   --z-outline: 1000;

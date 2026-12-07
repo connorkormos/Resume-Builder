@@ -20,7 +20,7 @@
 
   overflow: visible;
   transition: transform 0.25s ease-in-out;
-  z-index: var(--z-sticky);
+  z-index: var(--z-outline);
 
   .outlineHeaderRow {
     height: 3.5rem;
