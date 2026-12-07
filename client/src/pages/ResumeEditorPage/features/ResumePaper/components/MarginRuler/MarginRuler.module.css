@@ -4,7 +4,7 @@
   height: 100%;
   width: 100%;
   color: white;
-  z-index: var(--z-paper);
+  z-index: var(--z-base);
   
   .marginRulerTopWrapper {
     position: fixed;
