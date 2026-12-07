@@ -145,6 +145,8 @@ const Section = ({ section, index, presentation, orderedSectionIds, resumePageNu
   const headingSide = section.layout?.heading?.side ?? "top";
   const isSideHeading = headingSide === "left" || headingSide === "right";
 
+  const sectionHeight = container.type === 'row' ? '100%' : 'min-content';
+
   return (
     <div
       className={`${styles.sectionContainerDiv} ${sectionIsActive && styles.activeSectionContainer} resumeSection`}
@@ -161,6 +163,7 @@ const Section = ({ section, index, presentation, orderedSectionIds, resumePageNu
         ...(continuesOnLaterPage ? { paddingBottom: 0 } : {}),
         outlineColor: section.styling?.color,
         cursor: "all-scroll",
+        height: sectionHeight,
       }}
       onClick={(e) => handleSetActiveSection(e)}
     >

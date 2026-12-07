@@ -88,6 +88,7 @@ const Container = ({
       <div
         id={container.id}
         data-container-id={container.id}
+        data-container-type={container.type}
         className={styles.containerWrapperDiv}
         style={{ ...presentation.style, flexDirection: container.type }}
         ref={ref}

@@ -26,8 +26,14 @@ export function applyPageTopSpacing(page, pageNumber) {
   if (pageNumber > 1) {
     for (const container of page.querySelectorAll('[data-container-id]:not([data-section-id])')) {
       if (Math.abs(container.getBoundingClientRect().top - top) > 1) continue;
-      const first = container.querySelector('.resumeSection');
-      if (first) candidates.add(first);
+      if (container.dataset.containerType === 'row') {
+        container.querySelectorAll('.resumeSection').forEach(section => {
+          candidates.add(section);
+        });
+      } else {
+        const first = container.querySelector('.resumeSection');
+        if (first) candidates.add(first);
+      }
     }
   }
   for (const section of page.querySelectorAll('.resumeSection')) {

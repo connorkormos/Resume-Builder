@@ -54,7 +54,12 @@ export function resolveResumePresentation(resume, overrides = {}) {
     const containerLayout = previewPadding(container.layout, overrides.padding, 'container', containerId);
     sectionIds.forEach((sectionId, index) => {
       const section = resume.sections.byId[sectionId];
-      const boundaries = deriveSectionBoundaries(layout.boundariesByContainerId[containerId], sectionIds, sectionId);
+      const boundaries = deriveSectionBoundaries(
+        layout.boundariesByContainerId[containerId],
+        sectionIds,
+        sectionId,
+        container.type === 'row' ? 'horizontal' : 'vertical',
+      );
       const sectionLayout = previewPadding(section.layout, overrides.padding, 'section', sectionId);
       const padding = resolveSectionPadding({ boundaries, resumeLayout, containerLayout, sectionLayout });
       const hasNextSection = index < sectionIds.length - 1;
