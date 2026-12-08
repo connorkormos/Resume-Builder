@@ -115,11 +115,18 @@ const ResumeEditorPage = () => {
 
    const handlePrint = usePrintResume(reduxResume, fullResumeRef);
 
-   const [hideAlert, setHideAlert] = useState(false);
+   const [dismissedWarnings, setDismissedWarnings] = useState([]);
 
    const presentation = resolveResumePresentation(reduxResume);
    const boundaryWarnings = usePageBoundaryWarnings(editorPageRefMap);
    const layoutErrors = [...presentation.layout.errors, ...boundaryWarnings];
+   const visibleWarnings = layoutErrors.filter(message => !dismissedWarnings.includes(message));
+
+   // Forget dismissals once an issue clears, so a later occurrence can alert again.
+   const remainingDismissals = dismissedWarnings.filter(message => layoutErrors.includes(message));
+   if (remainingDismissals.length !== dismissedWarnings.length) {
+      setDismissedWarnings(remainingDismissals);
+   }
 
    const handleAddContainer = async (type) => {
       if (reduxResume.containers.allIds.length >= 10) {
@@ -133,12 +140,12 @@ const ResumeEditorPage = () => {
 
    return (
       <div id="resume-editor" className={styles.resumeEditorContainer} onClick={handleBackgroundClick}>
-         {layoutErrors.length > 0 && !hideAlert && (
+         {visibleWarnings.length > 0 && (
             <p role="alert" className={styles.alertMessage}>
                <span role="alert" className={styles.alertMessageIcon}>⚠️</span>
-               {layoutErrors.join(" ")}
+               {visibleWarnings.join(" ")}
                <span role="alert" className={styles.alertMessageIcon}>⚠️</span>
-               <button className={styles.alertMessageCloseButton} onClick={() => { setHideAlert(true); }}>
+               <button className={styles.alertMessageCloseButton} onClick={() => setDismissedWarnings([...layoutErrors])}>
                   <span>X</span>
                   {/* ✖ */}
                </button>
