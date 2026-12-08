@@ -3,7 +3,6 @@ import { useSelector } from "react-redux";
 import { useDroppable } from "@dnd-kit/react";
 import { CollisionPriority } from "@dnd-kit/abstract";
 
-
 import Section from "./Section.jsx";
 import AddSectionModal from "./AddSectionModal.jsx";
 

@@ -12,14 +12,14 @@
 // This reserved identifier represents that space, never a saved container entity.
 export const ROW_CONTENT_TRACK = '__row_content__';
 
-// Resolve relative widths for the supplied tracks. Rows spanning ordinary columns
-// do not get independent widths. Overrides are temporary values from resize previews.
-export function resolveColumnWidths(containersById, columnIds, overrides = {}) {
+// Resolve percentage widths for supplied items using their layout.width settings.
+// Overrides are temporary values from resize previews.
+export function resolveContentWidths(contentById, contentIds, overrides = {}) {
   const widths = {};
   const automatic = [];
   let fixed = 0;
-  for (const id of columnIds) {
-    const width = containersById[id]?.layout?.width;
+  for (const id of contentIds) {
+    const width = contentById[id]?.layout?.width;
     const parsed = Number.parseFloat(overrides[id] ?? width?.value);
     const value = Number.isFinite(parsed) ? parsed : 0;
     if (overrides[id] == null && (width?.auto || !(value > 0))) {
@@ -29,23 +29,23 @@ export function resolveColumnWidths(containersById, columnIds, overrides = {}) {
       fixed += widths[id];
     }
   }
-  // Automatic tracks share the unclaimed width. If manual values already use
-  // 100 or more, give automatic tracks a positive fallback before normalizing.
+  // Automatic items share the unclaimed width. If manual values already use
+  // 100 or more, give automatic items a positive fallback before normalizing.
   const share = fixed < 100
     ? (100 - fixed) / Math.max(1, automatic.length)
-    : 100 / Math.max(1, columnIds.length);
+    : 100 / Math.max(1, contentIds.length);
   for (const id of automatic) widths[id] = share;
-  // Treat the results as proportions so even inconsistent saved totals fit the page.
+  // Treat the results as proportions so even inconsistent saved totals fill the available width.
   const total = Object.values(widths).reduce((sum, width) => sum + width, 0);
-  // Allocate hundredths together so rounding never loses part of the page.
-  const shares = columnIds.map(id => {
+  // Allocate hundredths together so rounding never loses part of the total.
+  const shares = contentIds.map(id => {
     const exact = widths[id] / total * 10000;
     return { id, units: Math.floor(exact), remainder: exact % 1 };
   });
   const remaining = 10000 - shares.reduce((sum, share) => sum + share.units, 0);
   const ranked = [...shares].sort((a, b) => b.remainder - a.remainder);
   for (let i = 0; i < remaining && i < ranked.length; i++) ranked[i].units++;
-  // Keep very small legacy tracks positive at the supported precision.
+  // Keep very small legacy items positive at the supported precision.
   for (const share of shares) {
     if (share.units === 0) {
       const largest = shares.reduce((a, b) => a.units >= b.units ? a : b);
@@ -160,7 +160,7 @@ export function resolveResumeLayout({ containersById, orderedContainerIds, width
   const widthSources = hasRowContentTrack
     ? { ...containersById, [ROW_CONTENT_TRACK]: { layout: { width: rowContentWidth ?? { auto: true } } } }
     : containersById;
-  const widthsById = resolveColumnWidths(widthSources, trackIds, widthOverrides);
+  const widthsById = resolveContentWidths(widthSources, trackIds, widthOverrides);
   // All rows in this special layout resize the same shared space, rather than
   // each keeping a width that could disagree with the other rows.
   const resizeTrackByContainerId = Object.fromEntries(arrangement.ids.map(id => [

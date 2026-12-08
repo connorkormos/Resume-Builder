@@ -1,4 +1,4 @@
-import { resolveResumeLayout, deriveSectionBoundaries } from './resumeLayout.js';
+import { resolveResumeLayout, deriveSectionBoundaries, resolveContentWidths } from './resumeLayout.js';
 import { resolveSectionPadding } from '@/pages/ResumeEditorPage/features/ResumePaper/hooks/useSectionPaddingResize.js';
 import { roundMathMax } from '@/utils/formatters.js';
 
@@ -17,7 +17,6 @@ export function previewPadding(layout, preview, target, id) {
     ...layout,
     padding: { ...layout?.padding, [preview.side]: `${roundMathMax(preview.value)}rem` },
   };
-  // console.log("UPDATED PREVIEW LAYOUT", updatedLayout);
   return updatedLayout;
 }
 
@@ -39,6 +38,9 @@ export function resolveResumePresentation(resume, overrides = {}) {
     const placement = layout.placementsByContainerId[containerId];
     const sectionIds = (overrides.sectionIds?.[containerId] ?? container.sectionIds ?? [])
       .filter(id => resume.sections.byId[id]);
+    const sectionWidths = container.type === 'row'
+      ? resolveContentWidths(resume.sections.byId, sectionIds)
+      : null;
     containersById[containerId] = {
       sectionIds,
       style: {
@@ -46,7 +48,7 @@ export function resolveResumePresentation(resume, overrides = {}) {
         alignSelf: 'stretch',
         minWidth: 0,
         display: 'flex',
-        flexDirection: 'column',
+        flexDirection: container.type === 'row' ? 'row' : 'column',
         gridRow: `${placement.rowStart} / span ${placement.rowSpan}`,
         gridColumn: `${placement.columnStart} / span ${placement.columnSpan}`,
       },
@@ -72,7 +74,9 @@ export function resolveResumePresentation(resume, overrides = {}) {
           height: 'min-content',
           boxSizing: 'border-box',
           minWidth: 0,
-          flex: hasNextSection ? '0 0 auto' : '1 0 auto',
+          flex: container.type === 'row'
+            ? `0 0 ${sectionWidths[sectionId]}%`
+            : hasNextSection ? '0 0 auto' : '1 0 auto',
           backgroundColor: section.styling?.backgroundColor ?? resume.styling?.backgroundColor ?? 'transparent'
         },
       };

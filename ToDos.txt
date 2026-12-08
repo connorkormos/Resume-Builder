@@ -60,11 +60,12 @@ MAJOR BUGS:
 
 MEDIUM BUGS:
 
+-Global resume gap/padding does not automatically adjust when moving sections among containers
+   -Ex:  Section gap applied to left/right padding on a section in a row should change to top/bottom padding when added to a column, but does not
+
 -Drag handle intersections/interferences are frequent
    -Sections can be hard to grab and drag, due to border resizing interferring/overlapping
       -Same can apply for field dragging, subsection dragging, etc
-   -Settings modal button can get interferred with by borders, drag handles etc
-      -Results in a flickering visual effect, and difficulty clicking on settings button
 
 -Profile Links only apply to entire field
    -Needs to be applied to certain parts of the text too
