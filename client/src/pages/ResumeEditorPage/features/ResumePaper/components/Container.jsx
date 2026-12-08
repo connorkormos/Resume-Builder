@@ -5,6 +5,7 @@ import { CollisionPriority } from "@dnd-kit/abstract";
 
 import Section from "./Section.jsx";
 import AddSectionModal from "./AddSectionModal.jsx";
+import { useSectionWidthResize } from '../hooks/useSectionWidthResize.js';
 
 import styles from "../ResumePaper.module.css";
 
@@ -31,13 +32,14 @@ const Container = ({
 
 
   const renderedIds = presentation.sectionIds;
+  const sectionResize = useSectionWidthResize(container, sectionsById, renderedIds);
 
   const reduxSubsectionsById = useSelector(state => state.resume.present.subsections.byId);
   const reduxFieldsById = useSelector(state => state.resume.present.fields.byId);
 
-  const renderedSections = renderedIds.map((sectionId, index) => {
+  const visibleIds = renderedIds.filter(sectionId => {
     const section = sectionsById[sectionId];
-    if (!section) return null;
+    if (!section) return false;
     let sectionHasContentOnCurrentResumePage = section.pageNumber === resumePageNumber;
     const sectionSubsections = section.subsectionIds.map(subsectionId => reduxSubsectionsById[subsectionId]);
     if (!sectionHasContentOnCurrentResumePage) {
@@ -57,14 +59,29 @@ const Container = ({
         if (sectionHasContentOnCurrentResumePage) break;
       }
     };
-    if (!sectionHasContentOnCurrentResumePage) return null;
+    return sectionHasContentOnCurrentResumePage;
+  });
+
+  const renderedSections = visibleIds.map(sectionId => {
+    const section = sectionsById[sectionId];
+    const index = renderedIds.indexOf(sectionId);
+    const rightSectionId = renderedIds[index + 1];
+    const canResize = container.type === 'row' && visibleIds.includes(rightSectionId);
+    const previewWidth = container.type === 'row' ? sectionResize.preview?.[sectionId] : null;
+    const sectionPresentation = sectionPresentations[sectionId];
 
     return (
       <Section
         key={sectionId}
         section={section}
         index={index}
-        presentation={sectionPresentations[sectionId]}
+        presentation={previewWidth == null ? sectionPresentation : {
+          ...sectionPresentation,
+          style: { ...sectionPresentation.style, flex: `0 0 ${previewWidth}%` },
+        }}
+        widthResizeProps={canResize ? sectionResize.getHandleProps(sectionId, rightSectionId) : null}
+        widthPreview={canResize && previewWidth != null && sectionResize.preview?.[rightSectionId] != null
+          ? [previewWidth, sectionResize.preview[rightSectionId]] : null}
         orderedSectionIds={renderedIds}
         resumePageNumber={resumePageNumber}
         paperRef={paperRef}

@@ -29,6 +29,7 @@ import SettingsModal from "../../SettingsModal/SettingsModal.jsx";
 import SectionBorder from "./SectionBorder.jsx";
 
 import styles from "./Section.module.css";
+import paperStyles from '../ResumePaper.module.css';
 
 const sectionPointerSensor = PointerSensor.configure({
   preventActivation(event, source) {
@@ -45,7 +46,7 @@ const sectionPointerSensor = PointerSensor.configure({
 
 const sectionSensors = [sectionPointerSensor, KeyboardSensor];
 
-const Section = ({ section, index, presentation, orderedSectionIds, resumePageNumber, paperRef, toolbarRect }) => {
+const Section = ({ section, index, presentation, orderedSectionIds, resumePageNumber, paperRef, toolbarRect, widthResizeProps, widthPreview }) => {
 
   // console.log("SECTION PRESENTATION: ", presentation);
   const container = useSelector((state) => state.resume.present.containers.byId[section.containerId]);
@@ -275,6 +276,21 @@ const Section = ({ section, index, presentation, orderedSectionIds, resumePageNu
       )}
       {sectionBorder?.right && (
         <SectionBorder sectionBorder={sectionBorder.right} borderSide="right" />
+      )}
+      {widthResizeProps && (
+        <>
+          {widthPreview && <>
+            <span className={paperStyles.containerPreviewWidthLeft}>{widthPreview[0].toFixed(1)}%</span>
+            <span className={paperStyles.containerPreviewWidthRight}>{widthPreview[1].toFixed(1)}%</span>
+          </>}
+          <button
+            type="button"
+            className={`${paperStyles.containerResizeHandle} ${styles.sectionWidthHandle}`}
+            data-section-dnd-exclude="true"
+            aria-label="Resize adjacent sections"
+            {...widthResizeProps}
+          />
+        </>
       )}
       {index === 0 && (
         <button

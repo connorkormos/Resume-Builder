@@ -50,17 +50,19 @@ export default function usePageBoundaryWarnings(pageRefMap) {
   useLayoutEffect(() => {
     const pages = [...pageRefMap.current.values()]
       .map(ref => ref.current).filter(page => page?.isConnected);
-    let frame;
+    let timeout;
     let stopped = false;
 
     const measure = () => {
-      frame = null;
+      timeout = null;
       if (stopped) return;
       const overflowing = pages.some(exceedsPageBoundaries);
       setHasOverflow(previous => previous === overflowing ? previous : overflowing);
     };
     const schedule = () => {
-      if (!stopped && frame == null) frame = requestAnimationFrame(measure);
+      if (stopped) return;
+      clearTimeout(timeout);
+      timeout = setTimeout(measure, 1000);
     };
     const resize = new ResizeObserver(schedule);
     const mutations = new MutationObserver(schedule);
@@ -86,7 +88,7 @@ export default function usePageBoundaryWarnings(pageRefMap) {
       for (const page of pages) page.removeEventListener('load', schedule, true);
       window.removeEventListener('resize', schedule);
       document.fonts?.removeEventListener('loadingdone', schedule);
-      if (frame != null) cancelAnimationFrame(frame);
+      clearTimeout(timeout);
     };
   });
 

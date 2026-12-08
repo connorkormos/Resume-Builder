@@ -11,6 +11,15 @@
   padding-top: var(--resume-page-padding-top, 0rem) !important;
 }
 
+.sectionWidthHandle {
+  z-index: 10;
+}
+
+.sectionWidthHandle:hover,
+.sectionWidthHandle:focus-visible {
+  background: rgba(0, 0, 0, 0.08);
+}
+
 .sectionResizeHandle {
   position: absolute;
   bottom: 0;
