@@ -82,7 +82,6 @@ const Container = ({
         widthResizeProps={canResize ? sectionResize.getHandleProps(sectionId, rightSectionId) : null}
         widthPreview={canResize && previewWidth != null && sectionResize.preview?.[rightSectionId] != null
           ? [previewWidth, sectionResize.preview[rightSectionId]] : null}
-        orderedSectionIds={renderedIds}
         resumePageNumber={resumePageNumber}
         paperRef={paperRef}
         toolbarRect={toolbarRect}

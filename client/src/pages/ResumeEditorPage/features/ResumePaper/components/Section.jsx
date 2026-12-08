@@ -2,8 +2,6 @@ import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { addSubsectionToApi } from "@/services/resumeServices.js";
-import { useMediaQuery } from "@/hooks/useMediaQuery.js";
-import { useSectionPaddingResize } from "../hooks/useSectionPaddingResize.js";
 import {
   addSubsection,
   dndReorderSubsections,
@@ -46,19 +44,11 @@ const sectionPointerSensor = PointerSensor.configure({
 
 const sectionSensors = [sectionPointerSensor, KeyboardSensor];
 
-const Section = ({ section, index, presentation, orderedSectionIds, resumePageNumber, paperRef, toolbarRect, widthResizeProps, widthPreview }) => {
+const Section = ({ section, index, presentation, resumePageNumber, paperRef, toolbarRect, widthResizeProps, widthPreview }) => {
 
   // console.log("SECTION PRESENTATION: ", presentation);
   const container = useSelector((state) => state.resume.present.containers.byId[section.containerId]);
 
-  const isMobile = useMediaQuery("(max-width: 768px)");
-
-  const bottomResize = useSectionPaddingResize(section, container, orderedSectionIds, {
-    edge: 'bottom', boundaries: presentation.boundaries,
-  });
-  const topResize = useSectionPaddingResize(section, container, orderedSectionIds, {
-    edge: 'top', boundaries: presentation.boundaries,
-  });
   const dispatch = useDispatch();
 
   const { ref } = useSortable({
@@ -292,32 +282,6 @@ const Section = ({ section, index, presentation, orderedSectionIds, resumePageNu
           />
         </>
       )}
-      {index === 0 && (
-        <button
-          type="button"
-          className={`${styles.sectionResizeHandle} ${styles.sectionResizeHandleTop}`}
-          data-section-dnd-exclude="true"
-          {...topResize.handleProps}
-        >
-          {topResize.paddingLabel && isMobile && (
-            <span className={styles.sectionPaddingValue} aria-hidden="true">
-              {topResize.paddingLabel}
-            </span>
-          )}
-        </button>
-      )}
-      <button
-        type="button"
-        className={styles.sectionResizeHandle}
-        data-section-dnd-exclude="true"
-        {...bottomResize.handleProps}
-      >
-        {bottomResize.paddingLabel && isMobile && (
-          <span className={styles.sectionPaddingValue} aria-hidden="true">
-            {bottomResize.paddingLabel}
-          </span>
-        )}
-      </button>
     </div>
   );
 };
