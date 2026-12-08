@@ -1,4 +1,4 @@
-import { resolveResumeLayout, planContainerRole, planContainerSettings, planContainerMove, getColumnWidthLimits, resizeColumnWidths, ROW_CONTENT_TRACK } from '../utils/resumeLayout.js';
+import { resolveResumeLayout, resolveContentWidths, planContainerRole, planContainerSettings, planContainerMove, getColumnWidthLimits, resizeColumnWidths, ROW_CONTENT_TRACK } from '../utils/resumeLayout.js';
 import { normalizeSlateValue } from "../utils/normalizers/normalizeSlateValue.js";
 import { createSlice } from '@reduxjs/toolkit';
 
@@ -395,6 +395,27 @@ const resumeSlice = createSlice({
          );
          writeTrackWidth(state, leftContainerId, pair.leftWidth, false);
          writeTrackWidth(state, rightContainerId, pair.rightWidth, false);
+      },
+
+      setSectionWidth(state, action) {
+         const { id, value } = action.payload;
+         const section = state.sections.byId[id];
+         const container = state.containers.byId[section?.containerId];
+         if (container?.type !== 'row') return;
+         const sectionIds = container.sectionIds.filter(id => state.sections.byId[id]);
+         const widths = resolveContentWidths(state.sections.byId, sectionIds);
+         const limits = getColumnWidthLimits({ trackIds: sectionIds, widthsById: widths }, id);
+         if (!limits || !Number.isFinite(value) || value < limits.min || value > limits.max) return;
+
+         const units = Math.round(value * 100);
+         widths[id] = units / 100;
+         if (limits.neighborId != null) widths[limits.neighborId] = (Math.round(limits.total * 100) - units) / 100;
+         // Preserve other sections' resolved shares while editing this adjacent pair.
+         for (const sectionId of sectionIds) {
+            const width = { value: `${widths[sectionId]}%` };
+            if (sectionId === id || sectionId === limits.neighborId) width.auto = false;
+            mergeDeep(state.sections.byId[sectionId], { layout: { width } });
+         }
       },
 
       updateSection(state, action) {
@@ -822,6 +843,7 @@ export const {
 
    addSection,
    updateSection,
+   setSectionWidth,
    deleteSection,
    reorderSections,
    dndReorderSections,

@@ -2,17 +2,13 @@
    WHERE I LEFT OFF
 !--------------------!
 
--Working on allowing section headings to be placed on any of top(default)/bottom/left/right
-   -The idea is to assign a "placement" or "side" attribute in section.layout.heading.placement/side
-      -This, combined with some sort of flex orientation with the displaying of sections and their subsections...
-      ...as well as different ordering of Heading vs Subsection will allow solid choice of which side to place a section heading on
-         -Though we will need to account for Pagination measurements, section widths, uniform displaying of headers in shared containers, etc
-      -Theoretically, no database or route changes will be needed.
+-Updated sections inside rows to stay within the row's boundaries with automatic width application.
+   -NEXT UP:  I need to add the ability to actually manually set widths for sections in rows.
+      -Change the padding resize handler to width resize handler (like it is with columns),
+       add it to the section settings modal, or both.
+         -Margin ruler will still be able to update section padding regardless of which choice I make.
 
 PREVIOUSLY:
-
--Added ability to add subsections with icon next to settings button
-   -Also can now delete fields and delete subsections from settings modal
 
 -NEXT UP:
    -Ability to Add Fields from Settings modal
@@ -25,9 +21,6 @@ EASE OF USE MISSING PIECES/IN NEED OF IMPROVEMENT:
 -Adding Sections to Containers
    -Added the button below columns and next to rows.
       -In need of improvement, particularly in overlapping content or once adding containers is updated
-
--Adding Containers
-   -Very clunky right now.  Can only add columns, and said columns can get adding incorrectly such as when there are full height sidebars on the right already.
 
 -Adding Fields
    -Plus Icon?  In settings modal?

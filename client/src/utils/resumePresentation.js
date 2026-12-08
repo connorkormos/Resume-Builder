@@ -74,6 +74,7 @@ export function resolveResumePresentation(resume, overrides = {}) {
           height: 'min-content',
           boxSizing: 'border-box',
           minWidth: 0,
+          ...(container.type !== 'row' && { width: '100%' }),
           flex: container.type === 'row'
             ? `0 0 ${sectionWidths[sectionId]}%`
             : hasNextSection ? '0 0 auto' : '1 0 auto',

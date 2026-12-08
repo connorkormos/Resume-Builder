@@ -2,7 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import SubsectionSettings from "./SubsectionSettings.jsx";
 
-import { updateSection } from "@/store/resumeSlice.js";
+import { updateSection, setSectionWidth } from "@/store/resumeSlice.js";
+import { resolveContentWidths, getColumnWidthLimits } from "@/utils/resumeLayout.js";
 
 
 import styles from "./SettingsModal.module.css";
@@ -10,12 +11,15 @@ import styles from "./SettingsModal.module.css";
 const SectionSettings = ({ handleAddSubsection }) => {
   const dispatch = useDispatch();
   const [isAddingSubsection, setIsAddingSubsection] = useState(false);
+  const [widthDraft, setWidthDraft] = useState(null);
 
   const activeSectionIds = useSelector((state) => state.resume.present.activeSectionIds);
   const section = useSelector(
     (state) => state.resume.present.sections.byId[activeSectionIds?.[0]],
   );
   const subsectionsById = useSelector((state) => state.resume.present.subsections.byId);
+  const sectionsById = useSelector((state) => state.resume.present.sections.byId);
+  const container = useSelector((state) => state.resume.present.containers.byId[section?.containerId]);
   const sectionId = section?.id;
   const sectionDisplay = section?.layout?.display;
 
@@ -30,6 +34,15 @@ const SectionSettings = ({ handleAddSubsection }) => {
   if (!section) {
     return null;
   }
+
+  const isRow = container?.type === 'row';
+  const sectionIds = container?.sectionIds.filter(id => sectionsById[id]) ?? [];
+  const widths = isRow ? resolveContentWidths(sectionsById, sectionIds) : {};
+  const widthLimits = isRow
+    ? getColumnWidthLimits({ trackIds: sectionIds, widthsById: widths }, section.id)
+    : null;
+  const widthInput = widthDraft?.sectionId === section.id && widthDraft?.containerId === container?.id
+    ? widthDraft.value : null;
 
   const addSubsection = async () => {
     setIsAddingSubsection(true);
@@ -105,6 +118,33 @@ const SectionSettings = ({ handleAddSubsection }) => {
   return (
     <div className={styles.settingsModalWrapper}>
       <h2 className={styles.settingsModalHeader}>{section.label} Section Settings:</h2>
+      {widthLimits && (
+        <form
+          className={styles.settingsModalRow}
+          onSubmit={event => {
+            event.preventDefault();
+            const value = Number(widthInput ?? widths[section.id]);
+            if (!Number.isFinite(value) || value < widthLimits.min || value > widthLimits.max) return;
+            dispatch(setSectionWidth({ id: section.id, value }));
+            setWidthDraft(null);
+          }}
+        >
+          <label className={styles.settingsModalLabel} htmlFor={`section-width-${section.id}`}>Width</label>
+          <input
+            className={`${styles.settingsModalWidthInput} inputMain`}
+            id={`section-width-${section.id}`}
+            type="number"
+            min={widthLimits.min}
+            max={widthLimits.max}
+            step="any"
+            required
+            value={widthInput ?? widths[section.id]}
+            onChange={event => setWidthDraft({ sectionId: section.id, containerId: container.id, value: event.target.value })}
+          />
+          <span className={styles.percentSpan}>%</span>
+          <button type="submit" className="buttonMain">Apply</button>
+        </form>
+      )}
       <div className={styles.settingsModalGroup}>
         <label className={styles.settingsModalRow} htmlFor="hideOrShowHeading">
           Show {section.label} Heading:
