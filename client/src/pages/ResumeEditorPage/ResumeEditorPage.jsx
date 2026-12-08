@@ -15,6 +15,7 @@ import { PaddingPreviewContext } from '@/context/PaddingPreviewContext.js';
 
 import { usePrintResume } from './hooks/usePrintResume.js';
 import useResumePagination from './features/ResumePaper/hooks/useResumePagination.js';
+import usePageBoundaryWarnings from './features/ResumePaper/hooks/usePageBoundaryWarnings.js';
 import useSharedHeadingWidths from '@/features/Slate/hooks/useSharedHeadingWidths.js';
 
 import Toolbar from '@/pages/ResumeEditorPage/features/EditorToolbar/Toolbar.jsx';
@@ -117,6 +118,8 @@ const ResumeEditorPage = () => {
    const [hideAlert, setHideAlert] = useState(false);
 
    const presentation = resolveResumePresentation(reduxResume);
+   const boundaryWarnings = usePageBoundaryWarnings(editorPageRefMap);
+   const layoutErrors = [...presentation.layout.errors, ...boundaryWarnings];
 
    const handleAddContainer = async (type) => {
       if (reduxResume.containers.allIds.length >= 10) {
@@ -130,10 +133,10 @@ const ResumeEditorPage = () => {
 
    return (
       <div id="resume-editor" className={styles.resumeEditorContainer} onClick={handleBackgroundClick}>
-         {presentation.layout.errors.length > 0 && !hideAlert && (
+         {layoutErrors.length > 0 && !hideAlert && (
             <p role="alert" className={styles.alertMessage}>
                <span role="alert" className={styles.alertMessageIcon}>⚠️</span>
-               {presentation.layout.errors.join(" ")}
+               {layoutErrors.join(" ")}
                <span role="alert" className={styles.alertMessageIcon}>⚠️</span>
                <button className={styles.alertMessageCloseButton} onClick={() => { setHideAlert(true); }}>
                   <span>X</span>

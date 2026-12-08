@@ -3,6 +3,7 @@
   height: min-content;
   min-width: 0;
   max-width: 100%;
+  box-sizing: border-box;
 }
 
 /* Page fragments use only the resume inset, overriding resolved inline offsets. */

@@ -41,6 +41,7 @@ const SectionBorder = ({ sectionBorder = {}, borderSide }) => {
   if (sectionBorder.display) {
     return (
       <div
+        data-section-border
         style={{
           ...borderStyling,
           position: "absolute",
