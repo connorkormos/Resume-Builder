@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
+import { DragDropProvider } from "@dnd-kit/react";
 import { useDispatch, useSelector } from "react-redux";
 import SubsectionSettings from "./SubsectionSettings.jsx";
 
-import { updateSection, setSectionWidth, deleteSection } from "@/store/resumeSlice.js";
+import { updateSection, setSectionWidth, deleteSection, dndReorderSubsections } from "@/store/resumeSlice.js";
 import { resolveContentWidths, getColumnWidthLimits } from "@/utils/resumeLayout.js";
 
 
@@ -115,6 +116,16 @@ const SectionSettings = ({ handleAddSubsection }) => {
     );
   };
 
+  const handleSubsectionDrop = ({ canceled, operation }) => {
+    const { source, target } = operation;
+    if (canceled || !source || !target) return;
+
+    const toSubsectionId = section.subsectionIds[source.index];
+    if (toSubsectionId == null || source.id === toSubsectionId) return;
+
+    dispatch(dndReorderSubsections({ fromSubsectionId: source.id, toSubsectionId }));
+  };
+
   return (
     <div className={styles.settingsModalWrapper}>
       <h2 className={styles.settingsModalHeader}>{section.label} Section Settings:</h2>
@@ -213,17 +224,19 @@ const SectionSettings = ({ handleAddSubsection }) => {
           </div>
         </label>
       </div>
-      <div className={styles.subsectionSettingsWrapper}>
-        {section.subsectionIds.map((subsectionId, index) => (
-          <SubsectionSettings
-            key={subsectionId}
-            subsection={subsectionsById[subsectionId]}
-            index={index}
-            sectionTitle={section.title}
-            gridColumnsInput={gridColumnsInput}
-          />
-        ))}
-      </div>
+      <DragDropProvider onDragEnd={handleSubsectionDrop}>
+        <div className={styles.subsectionSettingsWrapper}>
+          {section.subsectionIds.map((subsectionId, index) => (
+            <SubsectionSettings
+              key={subsectionId}
+              subsection={subsectionsById[subsectionId]}
+              index={index}
+              sectionTitle={section.title}
+              gridColumnsInput={gridColumnsInput}
+            />
+          ))}
+        </div>
+      </DragDropProvider>
       <div className={styles.subsectionSettingsRowWrapper}>
         <button
           type="button"

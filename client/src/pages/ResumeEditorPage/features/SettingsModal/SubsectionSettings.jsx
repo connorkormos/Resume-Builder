@@ -1,15 +1,16 @@
 import React, { useRef, useState } from "react";
 import { DragDropProvider, KeyboardSensor, PointerSensor } from "@dnd-kit/react";
+import { useSortable } from "@dnd-kit/react/sortable";
 import { PointerActivationConstraints } from "@dnd-kit/dom";
 import { useDispatch } from "react-redux";
-import { MdExpandMore, MdExpandLess } from "react-icons/md";
+import { MdDragIndicator, MdExpandMore, MdExpandLess } from "react-icons/md";
 
 import { deleteSubsectionFromApi } from "@/services/resumeServices.js";
 import { deleteSubsection, dndReorderFields } from "@/store/resumeSlice.js";
 import FieldSettings from "./FieldSettings.jsx";
 import styles from "./SettingsModal.module.css";
 
-const fieldSensors = [
+const settingsSensors = [
   PointerSensor.configure({
     preventActivation: () => false,
     activationConstraints: () => [new PointerActivationConstraints.Distance({ value: 5 })],
@@ -20,6 +21,7 @@ const fieldSensors = [
 export default function SubsectionSettings({ subsection, index, sectionTitle, gridColumnsInput }) {
   const dispatch = useDispatch();
   const [subsectionIsOpen, setSubsectionIsOpen] = useState(false);
+  const { ref, handleRef } = useSortable({ id: subsection.id, index, sensors: settingsSensors });
   const didDrag = useRef(false);
   const ExpandIcon = subsectionIsOpen ? MdExpandLess : MdExpandMore;
 
@@ -51,15 +53,23 @@ export default function SubsectionSettings({ subsection, index, sectionTitle, gr
   };
 
   return (
-    <div className={styles.test}>
-      <p className={styles.subsectionSettingsHeader}>
+    <div ref={ref} className={styles.subsectionContainerDiv}>
+      <p ref={handleRef} className={styles.subsectionSettingsHeader} tabIndex={0} aria-label={`Reorder subsection ${index + 1}`}>
+        <MdDragIndicator aria-hidden="true" />
         Subsection {index + 1}
-        <ExpandIcon onClick={() => setSubsectionIsOpen(open => !open)} />
+        <button
+          type="button"
+          aria-label={`${subsectionIsOpen ? "Collapse" : "Expand"} subsection ${index + 1}`}
+          aria-expanded={subsectionIsOpen}
+          onClick={() => setSubsectionIsOpen(open => !open)}
+        >
+          <ExpandIcon aria-hidden="true" />
+        </button>
       </p>
       {subsectionIsOpen && (
         <>
           <DragDropProvider
-            sensors={fieldSensors}
+            sensors={settingsSensors}
             onDragStart={() => { didDrag.current = true; }}
             onDragEnd={handleFieldDrop}
           >
