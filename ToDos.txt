@@ -26,11 +26,11 @@ MAJOR BUGS:
    -"Uncaught NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node."
       -I got this error when dragging a section from the right of two columns into the row above both columns
 
--Depending on particular content, "empty containers" can set themselves between sections of other containers
 
--In rows with two or more sections, if earlier sections don't need to move to the next page, but later sections do...
- ...the later sections move left from where they were on the previous page
-   -Basically, the later sections needing more space take the place of the earlier section that doesn't need more space
+-Depending on particular content, "empty containers" can set themselves between sections of other containers
+   -In rows with two or more sections, if earlier sections don't need to move to the next page, but later sections do...
+   ...the later sections move left from where they were on the previous page
+      -Basically, the later sections needing more space take the place of the earlier section that doesn't need more space
 
 -Adding sections after reordering sections breaks the rendering placement and logic
    -Assuming the resume wasn't saved after reordering

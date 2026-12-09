@@ -134,7 +134,7 @@ const Container = ({
         ref={ref}
       >
         {!renderedIds.length && (
-          <div className={styles.emptyContainerWrapperDiv}>
+          <div data-empty-container className={styles.emptyContainerWrapperDiv}>
             <h2>Empty {container.type.charAt(0).toUpperCase() + container.type.slice(1)}</h2>
             <button
               type="button"

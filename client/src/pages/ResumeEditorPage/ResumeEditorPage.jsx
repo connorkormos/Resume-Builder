@@ -101,16 +101,13 @@ const ResumeEditorPage = () => {
       dispatch(setActiveSectionId(null));
    };
 
-   const [resumePageCount, setResumePageCount] = useState(1);
-
-   useEffect(() => {
-      setResumePageCount(getResumePageCount(reduxResume));
-   }, [reduxResume]);
+   const [emptyRowPages, setEmptyRowPages] = useState({});
+   const resumePageCount = Math.max(getResumePageCount(reduxResume), ...Object.values(emptyRowPages));
 
    const editorPageRefMap = useRef(new Map());
 
    useSharedHeadingWidths(editorPageRefMap);
-   useResumePagination(editorPageRefMap);
+   useResumePagination(editorPageRefMap, setEmptyRowPages);
 
 
    const handlePrint = usePrintResume(reduxResume, fullResumeRef);
@@ -159,7 +156,7 @@ const ResumeEditorPage = () => {
                   if (!editorPageRefMap.current.has(index)) {
                      editorPageRefMap.current.set(index, React.createRef());
                   } return (
-                     <ResumePaper toolbarRect={toolbarRect} key={index} resumePageNumber={index + 1} editorPageRef={editorPageRefMap.current.get(index)} />
+                     <ResumePaper emptyRowPages={emptyRowPages} toolbarRect={toolbarRect} key={index} resumePageNumber={index + 1} editorPageRef={editorPageRefMap.current.get(index)} />
                   );
                }
                )}

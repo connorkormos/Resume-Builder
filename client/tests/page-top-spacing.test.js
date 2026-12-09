@@ -11,7 +11,7 @@ const browser = process.env.CHROMIUM_PATH;
 const paper = new URL('../src/pages/ResumeEditorPage/features/ResumePaper/', import.meta.url);
 test('page-top spacing agrees with pagination in a browser', { skip: !browser }, async () => {
   const source = await readFile(new URL('hooks/useResumePagination.js', paper), 'utf8');
-  const css = await readFile(new URL('Section.module.css', paper), 'utf8');
+  const css = await readFile(new URL('components/Section.module.css', paper), 'utf8');
   const checks = String.raw`
     const check = (label, actual, expected) => {
       if (JSON.stringify(actual) !== JSON.stringify(expected))
@@ -191,6 +191,24 @@ test('page-top spacing agrees with pagination in a browser', { skip: !browser },
       check('split parent retains first page', split.sections.right, 2);
       check('split fields reach following page', [split.fields.right0, split.fields.right1], [2,3]);
       check('row follows last split field', split.fields.bottom0, 3);
+      const footer = page.querySelector('[data-container-id="bottom"]');
+      const placeholder = document.createElement('div');
+      placeholder.dataset.emptyContainer = '';
+      placeholder.style.minHeight = '50px';
+      footer.replaceChildren(placeholder);
+      flow.containers.byId.bottom.sectionIds = [];
+      const measureEmptyRow = () => {
+        host.replaceChildren();
+        const emptyRows = {};
+        calculateAssignments(flow, page, prepareTemplates(flow, collectTemplates([page])), host, emptyRows);
+        check('one placeholder across all pages', host.querySelectorAll('[data-empty-container]').length, 1);
+        return emptyRows.bottom;
+      };
+      check('empty row follows final split field', measureEmptyRow(), 3);
+      check('continuing column fills page', host.children[1].querySelector('[data-container-id="right"]').getBoundingClientRect().bottom,
+        host.children[1].getBoundingClientRect().bottom);
+      placeholder.style.minHeight = '90px';
+      check('empty row advances when controls do not fit', measureEmptyRow(), 4);
       document.body.innerHTML = '<pre id="result">ok</pre>';
     } catch (error) {
       document.body.innerHTML = '<pre id="result">' + error.message + '</pre>';

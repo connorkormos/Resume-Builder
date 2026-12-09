@@ -1,7 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { updateResume } from '@/store/resumeSlice.js';
-import { resolveResumeLayout } from '@/utils/resumeLayout.js';
+import { pageGridRows, resolveResumeLayout } from '@/utils/resumeLayout.js';
 
 const SELECTORS = {
   containers: '[data-container-id]:not([data-section-id])',
@@ -84,11 +84,17 @@ function prepareTemplates(resume, templates) {
   const result = { containers: new Map(), sections: new Map(), subsections: new Map() };
   for (const containerId of resume.containers.allIds) {
     const container = resume.containers.byId[containerId];
-    if (!container?.sectionIds.length) continue;
+    if (!container || (!container.sectionIds.length && container.type !== 'row')) continue;
     const source = templates.containers.get(String(containerId));
     if (!source) return null;
     const containerCopy = copyElement(source);
-    containerCopy.replaceChildren();
+    const placeholder = source.querySelector('[data-empty-container]');
+    if (!container.sectionIds.length && placeholder) {
+      // Include the actual controls when measuring the placeholder's intrinsic height.
+      containerCopy.replaceChildren(placeholder.cloneNode(true));
+    } else {
+      containerCopy.replaceChildren();
+    }
     result.containers.set(containerId, containerCopy);
 
     for (const sectionId of container.sectionIds) {
@@ -121,7 +127,7 @@ function prepareTemplates(resume, templates) {
   return result;
 }
 
-function calculateAssignments(resume, sourcePage, templates, host) {
+function calculateAssignments(resume, sourcePage, templates, host, emptyRowPages = {}) {
   const pages = new Map();
   const assignments = { sections: {}, subsections: {}, fields: {} };
   const oversized = new WeakSet();
@@ -143,16 +149,19 @@ function calculateAssignments(resume, sourcePage, templates, host) {
       element.append(container);
     }
     host.append(element);
-    const page = { element, containers, sections: new Map(), number };
+    const page = { element, containers, sections: new Map(), placeholders: [], number };
     pages.set(number, page);
     return page;
   }
 
   function fits(page) {
+    page.element.style.gridTemplateRows = pageGridRows(paginationGroups,
+      id => page.containers.get(id)?.childElementCount > 0);
     applyPageTopSpacing(page.element, page.number);
     const bottom = page.element.getBoundingClientRect().bottom;
     // Include section padding and margins as well as overflowing descendants.
     // Ignore editor decorations and explicitly accepted oversized sections.
+    if (page.placeholders.some(el => el.getBoundingClientRect().bottom > bottom + TOLERANCE)) return false;
     return [...page.sections.values()].every(section => {
       if (oversized.has(section)) return true;
       return [section, ...section.querySelectorAll('.resumeSubsection, .resumeField')].every(element => {
@@ -201,6 +210,21 @@ function calculateAssignments(resume, sourcePage, templates, host) {
   function paginateContainer(containerId, startPage) {
     if (!templates.containers.has(containerId)) return startPage;
     let number = startPage;
+    const placeholder = templates.containers.get(containerId).querySelector('[data-empty-container]');
+    if (placeholder) {
+      const node = placeholder.cloneNode(true);
+      let page = getPage(number);
+      page.containers.get(containerId).append(node);
+      page.placeholders.push(node);
+      if (!fits(page) && (page.sections.size || page.placeholders.length > 1)) {
+        page.placeholders.pop();
+        page = getPage(++number);
+        page.containers.get(containerId).append(node);
+        page.placeholders.push(node);
+      }
+      emptyRowPages[containerId] = number;
+      return number;
+    }
     let lastAcceptedPage = startPage;
     function acceptSection(sectionId, pageNumber) {
       assign('sections', sectionId, pageNumber);
@@ -218,7 +242,7 @@ function calculateAssignments(resume, sourcePage, templates, host) {
         if (!fits(attempt.page)) {
           attempt.undo();
           // Only advance when this page already contains accepted content.
-          if (attempt.page.sections.size) number++;
+          if (attempt.page.sections.size || attempt.page.placeholders.length) number++;
           attempt = append(number, containerId, sectionId, candidate, isLastSubsection);
         }
         if (fits(attempt.page)) {
@@ -253,7 +277,7 @@ function calculateAssignments(resume, sourcePage, templates, host) {
             field.remove();
             if (!fragment.children.length) attempt.undo();
             else attempt.section.style.paddingBottom = '0px';
-            if (attempt.page.sections.size) number++;
+            if (attempt.page.sections.size || attempt.page.placeholders.length) number++;
             fragment = template.cloneNode(false);
             fragment.append(field);
             attempt = append(number, containerId, sectionId, fragment, isLastSubsection && index === fieldIds.length - 1);
@@ -314,7 +338,7 @@ function changedPages(resume, assignments) {
  * entries in a ref Map (including mounting a new page) is not a dependency change.
  * The previous EndPageMarker pagination must remain disabled.
  */
-export default function useResumePagination(pageRefMap) {
+export default function useResumePagination(pageRefMap, setEmptyRowPages) {
   const dispatch = useDispatch();
   const resume = useSelector(state => state.resume.present);
 
@@ -350,11 +374,14 @@ export default function useResumePagination(pageRefMap) {
       // Same ancestry preserves inherited editor styles and CSS variables.
       pages[0].parentElement.append(host);
       let patch;
+      const emptyRowPages = {};
       try {
-        patch = changedPages(resume, calculateAssignments(resume, pages[0], templates, host));
+        patch = changedPages(resume, calculateAssignments(resume, pages[0], templates, host, emptyRowPages));
       } finally {
         host.remove();
       }
+      setEmptyRowPages(previous => Object.keys(previous).length === Object.keys(emptyRowPages).length &&
+        Object.keys(emptyRowPages).every(id => previous[id] === emptyRowPages[id]) ? previous : emptyRowPages);
       if (Object.keys(patch).length) {
         dispatch({ ...updateResume(patch), meta: { source: 'pagination' } });
       }

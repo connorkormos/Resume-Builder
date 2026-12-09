@@ -143,6 +143,13 @@ function resolveContainerBoundaries(placements, rowCount, columnCount) {
   }));
 }
 
+// Keep grid line numbers stable across pages while letting the last occupied band fill.
+export function pageGridRows(groups, hasContent) {
+  const last = groups.findLastIndex(group => group.some(hasContent));
+  if (last < 0) return '1fr';
+  return groups.map((_, index) => index === last ? 'minmax(min-content, 1fr)' : 'auto').join(' ');
+}
+
 // Main rendering entry point: infer groups, place containers, classify their edges,
 // then calculate widths. Return one shared description for CSS, spacing, and resizing.
 export function resolveResumeLayout({ containersById, orderedContainerIds, widthOverrides, rowContentWidth }) {

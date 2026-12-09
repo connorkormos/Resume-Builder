@@ -6,7 +6,7 @@ import { move } from "@dnd-kit/helpers";
 
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { resolveResumePresentation } from '@/utils/resumePresentation.js';
-import { resizeColumnWidths } from '@/utils/resumeLayout.js';
+import { pageGridRows, resizeColumnWidths } from '@/utils/resumeLayout.js';
 import { PaddingPreviewContext } from '@/context/PaddingPreviewContext.js';
 import { EditorLayoutContext } from '@/context/EditorLayoutContext.js';
 import { dndReorderSections, resizeContainerPair } from "@/store/resumeSlice.js";
@@ -150,6 +150,7 @@ const ResumePaper = forwardRef(function ResumePaper(props, ref) {
     };
   }, [dispatch]);
 
+  const visibleContainers = new Set();
   const resumeContainers = presentation.containerIds.map((containerId) => {
     const container = containers.byId[containerId];
 
@@ -184,6 +185,10 @@ const ResumePaper = forwardRef(function ResumePaper(props, ref) {
     if (!containerHasContentOnCurrentResumePage && container.sectionIds.length > 0) {
       return null;
     }
+
+    if (container.type === 'row' && !container.sectionIds.length &&
+        (props.emptyRowPages[containerId] ?? 1) !== resumePageNumber) return null;
+    visibleContainers.add(containerId);
 
     return (
       <Container
@@ -230,7 +235,9 @@ const ResumePaper = forwardRef(function ResumePaper(props, ref) {
         <MarginRuler toolbarRect={toolbarRect} pageRef={editorRef} resumePageNumber={resumePageNumber} />
         <div
           className={styles.editingPageContainer}
-          style={presentation.pageStyle}
+          style={{ ...presentation.pageStyle, gridTemplateRows: pageGridRows(
+            resolvedLayout.paginationGroups, id => visibleContainers.has(id),
+          ) }}
           ref={editorRef}
           id="editorPage"
         >
