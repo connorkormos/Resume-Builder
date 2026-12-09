@@ -69,15 +69,18 @@ const Container = ({
     const canResize = container.type === 'row' && visibleIds.includes(rightSectionId);
     const previewWidth = container.type === 'row' ? sectionResize.preview?.[sectionId] : null;
     const sectionPresentation = sectionPresentations[sectionId];
+    const sectionFlex = container.type === 'column'
+      ? (sectionId === visibleIds.at(-1) ? '1 0 auto' : '0 0 auto')
+      : (previewWidth == null ? sectionPresentation.style.flex : `0 0 ${previewWidth}%`);
 
     return (
       <Section
         key={sectionId}
         section={section}
         index={index}
-        presentation={previewWidth == null ? sectionPresentation : {
+        presentation={{
           ...sectionPresentation,
-          style: { ...sectionPresentation.style, flex: `0 0 ${previewWidth}%` },
+          style: { ...sectionPresentation.style, flex: sectionFlex },
         }}
         widthResizeProps={canResize ? sectionResize.getHandleProps(sectionId, rightSectionId) : null}
         widthPreview={canResize && previewWidth != null && sectionResize.preview?.[rightSectionId] != null

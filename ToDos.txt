@@ -2,14 +2,6 @@
    WHERE I LEFT OFF
 !--------------------!
 
--Updated sections inside rows to stay within the row's boundaries with automatic width application.
-   -NEXT UP:  I need to add the ability to actually manually set widths for sections in rows.
-      -Change the padding resize handler to width resize handler (like it is with columns),
-       add it to the section settings modal, or both.
-         -Margin ruler will still be able to update section padding regardless of which choice I make.
-
-PREVIOUSLY:
-
 -NEXT UP:
    -Ability to Add Fields from Settings modal
    -Ability to Reorder Fields from settings modal?
