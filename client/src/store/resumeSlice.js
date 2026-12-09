@@ -1,8 +1,49 @@
-import { resolveResumeLayout, resolveContentWidths, planContainerRole, planContainerSettings, planContainerMove, getColumnWidthLimits, resizeColumnWidths, ROW_CONTENT_TRACK } from '../utils/resumeLayout.js';
+import { parseRemValue } from "../utils/formatters.js";
+import { deriveSectionBoundaries, minimumPaddingForBase, resolveSectionPaddingBase, resolveResumeLayout, resolveContentWidths, planContainerRole, planContainerSettings, planContainerMove, getColumnWidthLimits, resizeColumnWidths, ROW_CONTENT_TRACK } from '../utils/resumeLayout.js';
 import { normalizeSlateValue } from "../utils/normalizers/normalizeSlateValue.js";
 import { createSlice } from '@reduxjs/toolkit';
 
 import { mergeDeep } from "./helpers/mergeDeep.js";
+
+function raisePadding(entity, side, base) {
+   if (parseRemValue(entity.layout?.padding?.[side]) + base >= -1e-10) return;
+   entity.layout ??= {};
+   entity.layout.padding ??= {};
+   entity.layout.padding[side] = `${minimumPaddingForBase(base)}rem`;
+}
+
+function correctChildPadding(state, previous, editedContainer) {
+   if (!previous) return;
+   const parent = editedContainer ?? state;
+   const sides = ['top', 'right', 'bottom', 'left'].filter(side =>
+      parseRemValue(parent.layout?.padding?.[side]) < parseRemValue(previous[side]));
+   if (!sides.length) return;
+
+   const { containers, sections } = state;
+   const { boundariesByContainerId } = resolveResumeLayout({
+      containersById: containers.byId, orderedContainerIds: containers.allIds,
+   });
+   for (const id of editedContainer ? [editedContainer.id] : containers.allIds) {
+      const edges = boundariesByContainerId[id];
+      if (!edges) continue;
+      const affected = editedContainer ? sides : sides.filter(side => edges[side] === 'page');
+      if (!affected.length) continue;
+      const container = containers.byId[id];
+      if (!editedContainer) {
+         for (const side of affected) raisePadding(container, side, parseRemValue(state.layout.padding[side]));
+      }
+      const ids = (container.sectionIds ?? []).filter(id => sections.byId[id]);
+      const flow = container.type === 'row' ? 'horizontal' : 'vertical';
+      for (const sectionId of ids) {
+         const boundaries = deriveSectionBoundaries(edges, ids, sectionId, flow);
+         for (const side of affected) {
+            if (boundaries[side] === 'section') continue;
+            const base = resolveSectionPaddingBase({ boundary: boundaries[side], resumeLayout: state.layout, containerLayout: container.layout, side });
+            raisePadding(sections.byId[sectionId], side, base);
+         }
+      }
+   }
+}
 
 const insertSubsection = (state, subsectionData) => {
    console.log('SUBSECTION DATA', subsectionData)
@@ -319,7 +360,9 @@ const resumeSlice = createSlice({
       // * ------------ V
 
       updateResume(state, action) {
+         const previous = action.payload.layout?.padding && { ...state.layout?.padding };
          mergeDeep(state, action.payload);
+         correctChildPadding(state, previous);
       },
 
       updateContainer(state, action) {
@@ -331,6 +374,7 @@ const resumeSlice = createSlice({
             return;
          }
 
+         const previous = changes.layout?.padding && { ...container.layout?.padding };
          mergeDeep(container, changes);
 
          if (Object.hasOwn(changes, 'position')) {
@@ -340,6 +384,7 @@ const resumeSlice = createSlice({
          if (changes.layout?.width || changes.type) {
             updateAutoContainerWidths(state);
          }
+         correctChildPadding(state, previous, container);
       },
 
       configureContainer(state, action) {

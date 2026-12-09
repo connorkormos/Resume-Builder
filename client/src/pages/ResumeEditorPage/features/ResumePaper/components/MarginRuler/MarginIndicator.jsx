@@ -4,6 +4,9 @@ import { updateResume, updateContainer, updateSection } from "@/store/resumeSlic
 import { PaddingPreviewContext } from "@/context/PaddingPreviewContext";
 import { parseRemValue, roundMathMax } from "@/utils/formatters";
 
+import { EditorLayoutContext } from "@/context/EditorLayoutContext.js";
+import { minimumPaddingForBase, resolveSectionPaddingBase } from "../../hooks/useSectionPaddingResize.js";
+
 export default function MarginIndicator({
   target,
   id = null,
@@ -23,14 +26,27 @@ export default function MarginIndicator({
   const drag = useRef(null);
   const hovered = useRef(false);
   const horizontal = side === "left" || side === "right";
-  // Offsets may be negative without a per-level clamp; sections clamp the final sum.
-  const minimumPadding = target === 'resume' ? 0 : -Infinity;
+  const sections = useContext(EditorLayoutContext);
+  let base = 0;
+  if (target === 'section') {
+    const section = sections[id];
+    base = resolveSectionPaddingBase({
+      boundary: section?.boundaries?.[side],
+      resumeLayout: reduxResume.layout,
+      containerLayout: reduxResume.containers.byId[section?.containerId]?.layout,
+      side,
+    });
+  } else if (target === 'container') {
+    const selected = sections[reduxResume.activeSectionIds[0]];
+    if (selected?.containerBoundaries?.[side] === 'page') base = parseRemValue(resumePadding?.[side]);
+  }
+  const minimumPadding = minimumPaddingForBase(base);
   // Section bottom handles grow the section down; page bottom moves inward.
   const direction =
     side === "right" || (side === "bottom" && target === "resume") ? -1 : 1;
   const commit = (next, startValue = parseRemValue(value)) => {
     const rounded = roundMathMax(minimumPadding, next);
-    if (rounded === roundMathMax(minimumPadding, startValue)) return false;
+    if (startValue >= minimumPadding && rounded === roundMathMax(startValue)) return false;
     const padding = { [side]: `${rounded}rem` };
     dispatch(
       target === "resume"
@@ -57,7 +73,7 @@ export default function MarginIndicator({
   const nextValue = (event) =>
     roundMathMax(
       minimumPadding,
-      drag.current.startValue +
+      Math.max(minimumPadding, drag.current.startValue) +
       (direction *
         ((horizontal ? event.clientX : event.clientY) - drag.current.start)) /
       drag.current.pixelsPerRem,
@@ -131,7 +147,7 @@ export default function MarginIndicator({
         event.stopPropagation();
         if (drag.current) return;
         const current = parseRemValue(value);
-        const next = current + direction * (event.key === keys[1] ? 0.1 : -0.1);
+        const next = Math.max(minimumPadding, current) + direction * (event.key === keys[1] ? 0.1 : -0.1);
         if (commit(next)) {
           if (hovered.current) onLabelShow?.();
           else onLabelFlash?.();

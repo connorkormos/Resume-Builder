@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import undoable, { ActionCreators } from "redux-undo";
 import reducer, { updateResume, updateContainer, updateSection, updateField, updateSubsection } from '../src/store/resumeSlice.js';
 
 const value = text => [{ type: 'paragraph', children: [{ text }] }];
@@ -78,4 +79,32 @@ test('all five updating reducers normalize formatting while preserving unrelated
     assert.deepEqual(original, before);
     assert.deepEqual(changes, originalChanges);
   }
+});
+
+test('decreasing parent padding corrects only shared edges in the same undo step', () => {
+  const layout = left => ({ padding: { left, right: '1rem' } });
+  const before = {
+    ...document(), layout: layout('1rem'),
+    containers: { allIds: ['row'], byId: {
+      row: { id: 'row', type: 'row', sectionIds: ['first', 'last'], layout: layout('-0.5rem') },
+    } },
+    sections: { allIds: ['first', 'last'], byId: {
+      first: { id: 'first', layout: layout('-0.5rem') },
+      last: { id: 'last', layout: layout('0rem') },
+    } },
+  };
+  const history = undoable(reducer);
+  const change = left => updateResume({ layout: { padding: { left } } });
+  const after = history({ past: [], present: before, future: [] }, change('0.75rem'));
+  assert.equal(after.present.containers.byId.row.layout.padding.left, '-0.5rem');
+  assert.deepEqual(after.present.sections.byId.first.layout, layout('-0.25rem'));
+  assert.strictEqual(after.present.sections.byId.last, before.sections.byId.last);
+  assert.deepEqual(history(after, ActionCreators.undo()).present, before);
+
+  const smaller = reducer(after.present, change('0.25rem'));
+  assert.deepEqual(smaller.containers.byId.row.layout, layout('-0.25rem'));
+  assert.deepEqual(smaller.sections.byId.first.layout, layout('0rem'));
+  const containerEdit = reducer(before, updateContainer({ id: 'row', layout: { padding: { left: '-0.8rem' } } }));
+  assert.deepEqual(containerEdit.sections.byId.first.layout, layout('-0.2rem'));
+  assert.strictEqual(containerEdit.sections.byId.last, before.sections.byId.last);
 });

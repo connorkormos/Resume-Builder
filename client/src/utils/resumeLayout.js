@@ -1,3 +1,5 @@
+import { parseRemValue } from './formatters.js';
+
 // This file translates a flat, ordered list of saved containers into a page layout.
 // The supported shape is: outer sidebars + one central group of columns, with rows
 // above/below that group. The hierarchy is inferred; containers are not nested.
@@ -189,6 +191,24 @@ export function resolveResumeLayout({ containersById, orderedContainerIds, width
       index === fillRowIndex ? 'minmax(min-content, 1fr)' : 'auto'
     ).join(' '),
   };
+}
+
+const GAP_BY_BOUNDARY = {
+  containerHorizontal: 'horizontal',
+  containerVertical: 'vertical',
+  section: 'section',
+};
+
+// Keep this unclamped: a section offset can cancel a negative container offset.
+export function resolveSectionPaddingBase({ boundary, resumeLayout, containerLayout, side }) {
+  const base = boundary === 'page' ? resumeLayout.padding?.[side]
+    : resumeLayout.gap?.[GAP_BY_BOUNDARY[boundary]];
+  return parseRemValue(base) + (boundary === 'section' ? 0 : parseRemValue(containerLayout?.padding?.[side]));
+}
+
+export function minimumPaddingForBase(base) {
+  // Round the lower bound upward to a storable hundredth of a rem.
+  return Math.ceil((-base - 1e-10) * 100) / 100 || 0;
 }
 
 // A first/last section inherits the container's outside edge. Edges between

@@ -5,18 +5,8 @@ import { parseRemValue, roundMathMax } from "@/utils/formatters.js";
 import { PaddingPreviewContext } from "@/context/PaddingPreviewContext";
 
 
-const GAP_BY_BOUNDARY = {
-  containerHorizontal: 'horizontal',
-  containerVertical: 'vertical',
-  section: 'section',
-};
-
-// Keep this unclamped: a section offset can cancel a negative container offset.
-export function resolveSectionPaddingBase({ boundary, resumeLayout, containerLayout, side }) {
-  const base = boundary === 'page' ? resumeLayout.padding?.[side]
-    : resumeLayout.gap?.[GAP_BY_BOUNDARY[boundary]];
-  return parseRemValue(base) + parseRemValue(containerLayout?.padding?.[side]);
-}
+import { minimumPaddingForBase, resolveSectionPaddingBase } from "@/utils/resumeLayout.js";
+export { minimumPaddingForBase, resolveSectionPaddingBase } from "@/utils/resumeLayout.js";
 
 export function resolveSectionPadding({ boundaries, resumeLayout, containerLayout, sectionLayout }) {
   return Object.fromEntries(['top', 'right', 'bottom', 'left'].map(side => {
@@ -59,11 +49,7 @@ export function useSectionPaddingResize(
   // Capture selection and effective padding once, before the drag starts.
   const startValues = () => {
     const side = lowerIsSelected ? 'top' : edge;
-    const minimum = -paddingBase(side, lowerIsSelected);
-    const roundedMinimum = roundMathMax(minimum);
-    // Round fractional legacy bounds upward, ignoring floating-point sum noise.
-    const minimumPadding = roundedMinimum < minimum - 1e-10
-      ? roundMathMax(roundedMinimum + 0.01) : roundedMinimum;
+    const minimumPadding = minimumPaddingForBase(paddingBase(side, lowerIsSelected));
     return {
       id: lowerIsSelected ? nextId : section.id,
       side,

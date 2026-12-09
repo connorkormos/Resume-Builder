@@ -67,6 +67,7 @@ export function resolveResumePresentation(resume, overrides = {}) {
       const hasNextSection = index < sectionIds.length - 1;
       sectionsById[sectionId] = {
         containerId, boundaries, padding, hasNextSection,
+        containerBoundaries: layout.boundariesByContainerId[containerId],
         style: {
           ...sectionCss(section.styling),
           ...padding,
