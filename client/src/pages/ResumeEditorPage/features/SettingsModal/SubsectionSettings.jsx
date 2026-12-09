@@ -47,7 +47,7 @@ export default function SubsectionSettings({ subsection, index, sectionTitle, gr
             ))}
           </div>
           <div className={styles.subsectionSettingsRowWrapper}>
-            <button className={styles.deleteSubsectionButton} onClick={handleDeleteSubsection}>
+            <button className={styles.settingsModalDeleteButtonMain} onClick={handleDeleteSubsection}>
               Delete Subsection
             </button>
           </div>

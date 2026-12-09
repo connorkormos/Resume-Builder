@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
+import { deleteContainer } from '@/store/resumeSlice.js';
 import { updateContainer, configureContainer, moveContainer, setColumnWidth } from '@/store/resumeSlice.js';
 import { planContainerMove, resolveResumeLayout, getColumnWidthLimits, ROW_CONTENT_TRACK } from '@/utils/resumeLayout.js';
 import styles from './SettingsModal.module.css';
@@ -97,6 +98,13 @@ export default function ContainerSettings() {
             onChange={event => dispatch(updateContainer({ id: container.id, layout: { width: { auto: event.target.checked } } }))} />
         </label> */}
       </>}
+      <button
+        type="button"
+        className={styles.settingsModalDeleteButtonMain}
+        onClick={() => dispatch(deleteContainer(container.id))}
+      >
+        Delete Container
+      </button>
     </div>
   );
 }

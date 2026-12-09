@@ -13,7 +13,7 @@
 }
 
 .deleteFieldButton,
-.deleteSubsectionButton {
+.settingsModalDeleteButtonMain {
    --settings-focus: #ffb5bf;
    background: rgba(163, 48, 64, 0.12);
    color: #ffb5bf;
@@ -380,15 +380,17 @@ form.settingsModalRow {
       }
    }
 
-   .deleteSubsectionButton {
-      padding: 0.5rem 0.75rem;
-      border: 1px solid rgba(255, 144, 157, 0.3);
-      border-radius: 0.5rem;
-      font-size: 0.875rem;
-      cursor: pointer;
+}
+.settingsModalDeleteButtonMain {
+   width: fit-content;
+   margin: auto;
+   padding: 0.5rem 0.75rem;
+   border: 1px solid rgba(255, 144, 157, 0.3);
+   border-radius: 0.5rem;
+   font-size: 0.875rem;
+   cursor: pointer;
 
-      &:hover {
-         border-color: #ffb5bf;
-      }
+   &:hover {
+      border-color: #ffb5bf;
    }
 }

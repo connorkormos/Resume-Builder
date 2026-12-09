@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import SubsectionSettings from "./SubsectionSettings.jsx";
 
-import { updateSection, setSectionWidth } from "@/store/resumeSlice.js";
+import { updateSection, setSectionWidth, deleteSection } from "@/store/resumeSlice.js";
 import { resolveContentWidths, getColumnWidthLimits } from "@/utils/resumeLayout.js";
 
 
@@ -234,6 +234,13 @@ const SectionSettings = ({ handleAddSubsection }) => {
           {isAddingSubsection ? "Adding…" : "+ Add Subsection"}
         </button>
       </div>
+      <button
+        type="button"
+        className={styles.settingsModalDeleteButtonMain}
+        onClick={() => dispatch(deleteSection(section.id))}
+      >
+        Delete Section
+      </button>
     </div>
   );
 };

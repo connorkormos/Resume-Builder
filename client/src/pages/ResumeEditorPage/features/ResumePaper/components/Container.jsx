@@ -1,11 +1,15 @@
 import React, { useState } from "react";
-import { useSelector } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import { useDroppable } from "@dnd-kit/react";
 import { CollisionPriority } from "@dnd-kit/abstract";
 
+import { FaTrashCan } from "react-icons/fa6";
+
+import { useSectionWidthResize } from '../hooks/useSectionWidthResize.js';
+import { deleteContainer } from '@/store/resumeSlice.js';
+
 import Section from "./Section.jsx";
 import AddSectionModal from "./AddSectionModal.jsx";
-import { useSectionWidthResize } from '../hooks/useSectionWidthResize.js';
 
 import styles from "../ResumePaper.module.css";
 
@@ -23,6 +27,9 @@ const Container = ({
   paperRef,
   toolbarRect,
 }) => {
+
+  const dispatch = useDispatch();
+
   const { ref } = useDroppable({
     id: container.id,
     type: "container",
@@ -101,6 +108,21 @@ const Container = ({
 
   const [showAddSectionModal, setShowAddSectionModal] = useState(false);
 
+  const handleDeleteContainer = async () => {
+    const autoSave = false;
+
+
+    if (autoSave) {
+      const updatedNormalizedResumeData = await deleteLastContainerFromApi(
+        reduxResume.id,
+      );
+      if (!updatedNormalizedResumeData) {
+        return;
+      }
+    }
+    dispatch(deleteContainer(container.id));
+  };
+
   return (
     <>
       <div
@@ -111,7 +133,21 @@ const Container = ({
         style={{ ...presentation.style, flexDirection: container.type }}
         ref={ref}
       >
-        {!renderedIds.length && <p>Drop a section here</p>}
+        {!renderedIds.length && (
+          <div className={styles.emptyContainerWrapperDiv}>
+            <h2>Empty {container.type.charAt(0).toUpperCase() + container.type.slice(1)}</h2>
+            <button
+              type="button"
+              className={styles.deleteContainerButton}
+              aria-label={`Delete ${container.type.charAt(0).toUpperCase() + container.type.slice(1)}`}
+              onClick={handleDeleteContainer}
+            >
+              <FaTrashCan className={styles.deleteContainerIcon} />
+            </button>
+
+          </div>
+        )
+        }
         {renderedSections}
         {rightContainerId && (
           <div>
