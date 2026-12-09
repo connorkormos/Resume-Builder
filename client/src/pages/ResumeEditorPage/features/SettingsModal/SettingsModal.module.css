@@ -52,6 +52,7 @@
 
 .settingsModalContainerDiv {
    --settings-accent: #c4c1e8;
+   --settings-control-background: #303035;
    --settings-border: rgba(255, 255, 255, 0.12);
    --settings-muted: #bcbcc3;
    position: fixed;
@@ -172,7 +173,7 @@
       border-radius: 0.5rem;
       color: inherit;
       font: inherit;
-      background-color: var(--background-main);
+      background-color: var(--settings-control-background);
    }
 
    > select {
@@ -300,7 +301,7 @@ form.settingsModalRow {
       position: relative;
       width: 100%;
       min-width: 0;
-      background: #303035;
+      background: var(--settings-control-background);
       color: #f3f3f6;
       border: 1px solid var(--settings-border);
       border-radius: 0.5rem;

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { deleteContainer } from '@/store/resumeSlice.js';
-import { updateContainer, configureContainer, moveContainer, setColumnWidth } from '@/store/resumeSlice.js';
+import { configureContainer, moveContainer, setColumnWidth } from '@/store/resumeSlice.js';
 import { planContainerMove, resolveResumeLayout, getColumnWidthLimits, ROW_CONTENT_TRACK } from '@/utils/resumeLayout.js';
+import useContainerSections from '../../hooks/useContainerSections';
 import styles from './SettingsModal.module.css';
 
 export default function ContainerSettings() {
@@ -11,6 +12,7 @@ export default function ContainerSettings() {
   const section = resume.sections.byId[resume.activeSectionIds[0]];
   const container = resume.containers.byId[section?.containerId];
   const [widthInput, setWidthInput] = useState(null);
+  const { availableSections, addSectionToContainer, isAdding } = useContainerSections(container);
   if (!container) return null;
   const containers = resume.containers;
   const layout = resolveResumeLayout({ containersById: containers.byId, orderedContainerIds: containers.allIds, rowContentWidth: resume.layout.rowContentWidth });
@@ -98,6 +100,19 @@ export default function ContainerSettings() {
             onChange={event => dispatch(updateContainer({ id: container.id, layout: { width: { auto: event.target.checked } } }))} />
         </label> */}
       </>}
+      <div className={styles.settingsModalRow}>
+        <select
+          aria-label="Add New Section"
+          value=""
+          disabled={isAdding || availableSections.length === 0}
+          onChange={event => addSectionToContainer(event.target.value)}
+        >
+          <option value="" disabled>Add New Section</option>
+          {availableSections.map(({ type, label }) => (
+            <option key={type} value={type}>{label}</option>
+          ))}
+        </select>
+      </div>
       <button
         type="button"
         className={styles.settingsModalDeleteButtonMain}

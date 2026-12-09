@@ -41,7 +41,19 @@ MAJOR BUGS:
    -"Uncaught NotFoundError: Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node."
       -I got this error when dragging a section from the right of two columns into the row above both columns
 
+-Depending on particular content, "empty containers" can set themselves between sections of other containers
 
+-In rows with two or more sections, if earlier sections don't need to move to the next page, but later sections do...
+ ...the later sections move left from where they were on the previous page
+   -Basically, the later sections needing more space take the place of the earlier section that doesn't need more space
+
+-Adding sections after reordering sections breaks the rendering placement and logic
+   -Assuming the resume wasn't saved after reordering
+   -To repeat symptoms:  Save Resume -> Move one section to another container -> Add section to first container -> Refresh page and it changes
+   -Think about what's actually intended for the user:
+      -Do we want the user to be adding new sections to the same section they clicked the settings button on?
+      -Or do we want the section added to the container, regardless of what section they clicked on
+         -Probably container?  In which case it's the saving logic that matters, not the placement of new sections?
 
 MEDIUM BUGS:
 

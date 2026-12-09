@@ -170,7 +170,7 @@ const Container = ({
             )}
           </div>
         )}
-        <div className={styles.addSectionToContainerWrapper + " " + styles[container.type]}>
+        {/* <div className={styles.addSectionToContainerWrapper + " " + styles[container.type]}>
           <button
             className={container.type === 'column' ? styles.addSectionToColumnButton : styles.addSectionToRowButton}
             type="button"
@@ -178,15 +178,15 @@ const Container = ({
           >
             + Section
           </button>
-        </div>
+        </div> */}
       </div>
-      {showAddSectionModal && (
+      {/* {showAddSectionModal && (
         <AddSectionModal
           container={container}
           show={showAddSectionModal}
           onClose={() => setShowAddSectionModal(false)}
         />
-      )}
+      )} */}
     </>
   );
 };
