@@ -236,6 +236,17 @@
   }
 }
 
+@media screen {
+  .containerWrapperDiv {
+    transition: box-shadow 50ms ease;
+  }
+
+  .containerWrapperDiv:hover {
+    z-index: 1;
+    box-shadow: 0 0 8px 2px rgb(0 0 0 / 50%);
+  }
+}
+
 .containerResizeHandle {
   position: absolute;
   top: 0;

@@ -2,22 +2,7 @@
    WHERE I LEFT OFF
 !--------------------!
 
--NEXT UP:
-   -Ability to Add Fields from Settings modal
-   -Ability to Reorder Fields from settings modal?
-   -Potentially move the "add section" buttons from below container into the settings modal?
-
-
 EASE OF USE MISSING PIECES/IN NEED OF IMPROVEMENT:
-
--Adding Sections to Containers
-   -Added the button below columns and next to rows.
-      -In need of improvement, particularly in overlapping content or once adding containers is updated
-
--Adding Fields
-   -Plus Icon?  In settings modal?
-      -Option to choose label if label is missing?
-
 
 !-------------------!
    THINGS TO CHECK

@@ -90,10 +90,6 @@
   border-radius: 2.5px;
 }
 
-.sectionContentWrapper:hover {
-  opacity: 0.8;
-}
-
 .sectionContainerDiv:hover .sectionIconsWrapper {
   opacity: 1;
   transition: opacity 0.1s ease;
