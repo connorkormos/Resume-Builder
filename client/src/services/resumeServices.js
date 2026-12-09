@@ -1,12 +1,12 @@
 import { fetchApi } from "@/lib/fetch";
 import normalizeResumeFromApi from "@/utils/normalizers/normalizeResumeFromApi";
 
-export const addFieldToApi = async (subsectionId) => {
+export const addFieldToApi = async (subsectionId, label) => {
    try {
       const data = await fetchApi(
          {
             endpoint: `/fields/${subsectionId}`,
-            options: { method: 'POST' }
+            options: { method: 'POST', body: label === undefined ? undefined : JSON.stringify({ label }) }
          }
       )
 
@@ -19,7 +19,7 @@ export const addFieldToApi = async (subsectionId) => {
       alert(
          error?.code && error?.message
             ? error.code + '\n' + error.message
-            : `Error adding subsection to subsection of ID ${subsectionId}.`
+            : `Error adding field to subsection of ID ${subsectionId}.`
       )
       return null;
    }

@@ -9,7 +9,7 @@ import { resolveContentWidths, getColumnWidthLimits } from "@/utils/resumeLayout
 
 import styles from "./SettingsModal.module.css";
 
-const SectionSettings = ({ handleAddSubsection }) => {
+const SectionSettings = ({ handleAddSubsection, definitions }) => {
   const dispatch = useDispatch();
   const [isAddingSubsection, setIsAddingSubsection] = useState(false);
   const [widthDraft, setWidthDraft] = useState(null);
@@ -231,6 +231,7 @@ const SectionSettings = ({ handleAddSubsection }) => {
               key={subsectionId}
               subsection={subsectionsById[subsectionId]}
               index={index}
+              defaultLabels={(definitions?.[section.type] ?? definitions?.custom)?.fields}
               sectionTitle={section.title}
               gridColumnsInput={gridColumnsInput}
             />
@@ -240,7 +241,7 @@ const SectionSettings = ({ handleAddSubsection }) => {
       <div className={styles.subsectionSettingsRowWrapper}>
         <button
           type="button"
-          className={styles.addSubsectionButton}
+          className={styles.addButton}
           disabled={isAddingSubsection}
           onClick={addSubsection}
         >

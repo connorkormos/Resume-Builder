@@ -2,11 +2,11 @@ import React, { useRef, useState } from "react";
 import { DragDropProvider, KeyboardSensor, PointerSensor } from "@dnd-kit/react";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { PointerActivationConstraints } from "@dnd-kit/dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { MdDragIndicator, MdExpandMore, MdExpandLess } from "react-icons/md";
 
-import { deleteSubsectionFromApi } from "@/services/resumeServices.js";
-import { deleteSubsection, dndReorderFields } from "@/store/resumeSlice.js";
+import { addFieldToApi, deleteSubsectionFromApi } from "@/services/resumeServices.js";
+import { addField, deleteSubsection, dndReorderFields } from "@/store/resumeSlice.js";
 import FieldSettings from "./FieldSettings.jsx";
 import styles from "./SettingsModal.module.css";
 
@@ -18,12 +18,27 @@ const settingsSensors = [
   KeyboardSensor,
 ];
 
-export default function SubsectionSettings({ subsection, index, sectionTitle, gridColumnsInput }) {
+export default function SubsectionSettings({ subsection, index, sectionTitle, defaultLabels, gridColumnsInput }) {
   const dispatch = useDispatch();
   const [subsectionIsOpen, setSubsectionIsOpen] = useState(false);
   const { ref, handleRef } = useSortable({ id: subsection.id, index, sensors: settingsSensors });
   const didDrag = useRef(false);
   const ExpandIcon = subsectionIsOpen ? MdExpandLess : MdExpandMore;
+
+  const fields = useSelector(state => state.resume.present.fields.byId);
+  const usedLabels = new Set(subsection.fieldIds.map(id => fields[id]?.label));
+  const missingLabels = defaultLabels?.filter(label => !usedLabels.has(label));
+  const [isAddingField, setIsAddingField] = useState(false);
+
+  const handleAddField = async (label) => {
+    setIsAddingField(true);
+    try {
+      const fieldData = await addFieldToApi(subsection.id, label);
+      if (fieldData) dispatch(addField({ fieldData }));
+    } finally {
+      setIsAddingField(false);
+    }
+  };
 
   const handleFieldDrop = ({ canceled, operation }) => {
     const { source, target } = operation;
@@ -94,6 +109,25 @@ export default function SubsectionSettings({ subsection, index, sectionTitle, gr
               ))}
             </div>
           </DragDropProvider>
+          <div className={styles.subsectionSettingsRowWrapper}>
+            {missingLabels?.length ? (
+              <select
+                className={styles.addButton}
+                aria-label={`Add field to subsection ${index + 1}`}
+                disabled={isAddingField}
+                value=""
+                onChange={event => handleAddField(event.target.value === "custom" ? undefined : event.target.value)}
+              >
+                <option value="" disabled>+ Add Field</option>
+                {missingLabels.map(label => <option key={label}>{label}</option>)}
+                <option value="custom">Custom Field</option>
+              </select>
+            ) : (
+              <button type="button" className={styles.addButton} disabled={!missingLabels || isAddingField} onClick={() => handleAddField()}>
+                + Add Field
+              </button>
+            )}
+          </div>
           <div className={styles.subsectionSettingsRowWrapper}>
             <button className={styles.settingsModalDeleteButtonMain} onClick={handleDeleteSubsection}>
               Delete Subsection

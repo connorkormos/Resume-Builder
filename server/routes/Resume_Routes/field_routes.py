@@ -2,6 +2,7 @@ from utils.authorization import check_resume_access
 from flask import Blueprint, request, jsonify, session
 from sqlalchemy import func
 
+from lib.defaults import get_section_definition
 from models import db, Resume, Container, Section, Subsection, Field
 
 from services.builders import build_resume_with_defaults, add_container, add_section, add_subsection, add_field, add_default_fields
@@ -16,7 +17,7 @@ def add_field_to_resume(subsection_id):
    print_pending_request('POST', f'/fields/{subsection_id}', 'to add a field to subsection of ID:', subsection_id)
    
    try:
-      subsection = Subsection.query.get(subsection_id)
+      subsection = db.session.get(Subsection, subsection_id, with_for_update=True)
       if not subsection:
          return generate_error(
             error_type='NOT_FOUND',
@@ -29,7 +30,26 @@ def add_field_to_resume(subsection_id):
       if error is not None:
           return error
 
-      
+      form_data = request.get_json(silent=True) if request.get_data() else {}
+      if not isinstance(form_data, dict):
+         return generate_error("BAD_REQUEST", "INVALID_FIELD_REQUEST", "Expected a JSON object.")
+
+      section_type = subsection.section.type
+      label = f'{section_type} Field'
+      if "label" in form_data:
+         label = form_data["label"]
+         if label not in get_section_definition(section_type)["fields"]:
+            return generate_error(
+               "BAD_REQUEST", "INVALID_FIELD_LABEL",
+               f"Choose a default field label for the {section_type} section."
+            )
+
+         if Field.query.filter_by(subsection_id=subsection_id, label=label).first() is not None:
+            return generate_error(
+               "CONFLICT", "FIELD_LABEL_IN_USE",
+               f"{label} already exists in this subsection. Save any pending deletion before adding it again."
+            )
+
       max_position = (
          db.session.query(func.max(Field.position))
          .filter(Field.subsection_id == subsection_id)
@@ -43,7 +63,7 @@ def add_field_to_resume(subsection_id):
          
       field = add_field(
          subsection_id = subsection_id,
-         label = f'{subsection.section.type} Field',
+         label = label,
          position = position
       )
       

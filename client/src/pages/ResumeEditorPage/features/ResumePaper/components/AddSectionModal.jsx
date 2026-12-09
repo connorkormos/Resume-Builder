@@ -1,5 +1,6 @@
 import React from "react";
 import { useSelector } from "react-redux";
+import useSectionDefinitions from "../../../hooks/useSectionDefinitions";
 import useContainerSections from "../../../hooks/useContainerSections";
 import styles from "../ResumePaper.module.css";
 
@@ -7,7 +8,8 @@ export default function AddSectionModal({ container, show, onClose }) {
 
     const reduxSectionsById = useSelector(state => state.resume.present.sections.byId);
     const reduxContainer = useSelector(state => state.resume.present.containers.byId[container.id]);
-    const { availableSections, addSectionToContainer, isAdding } = useContainerSections(container);
+    const definitions = useSectionDefinitions();
+    const { availableSections, addSectionToContainer, isAdding } = useContainerSections(container, definitions);
 
     const containerSections = reduxContainer.sectionIds
         .map(id => reduxSectionsById[id])

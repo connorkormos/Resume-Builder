@@ -71,6 +71,42 @@ class SectionDefaultsTest(unittest.TestCase):
             self.assertTrue(fields[1].layout["grid"]["fillRow"])
             self.assertTrue(SECTION_DEFINITIONS["header"]["field"]["layout"]["grid"]["fillRow"])
 
+    def test_add_field_with_optional_label(self):
+        created = self.client.post("/resumes", json={"title": "New", "sections": {"employment": True}})
+        subsection = created.json["containers"][0]["sections"][0]["subsections"][0]
+        endpoint = f'/fields/{subsection["id"]}'
+        company = next(field for field in subsection["fields"] if field["label"] == "Company")
+
+        # An unsaved editor deletion leaves the previous Company row in the database.
+        conflict = self.client.post(endpoint, json={"label": "Company"})
+        self.assertEqual(conflict.status_code, 409)
+        self.assertEqual(conflict.json["error"]["code"], "FIELD_LABEL_IN_USE")
+
+        container = created.json["containers"][0]
+        section = container["sections"][0]
+        saved = self.client.put(f'/resumes/{created.json["id"]}', json={
+            "containers": {"byId": {container["id"]: {}}},
+            "sections": {"byId": {section["id"]: {}}},
+            "subsections": {"byId": {subsection["id"]: {}}},
+            "fields": {"byId": {f["id"]: {} for f in subsection["fields"] if f != company}},
+        })
+        self.assertEqual(saved.status_code, 200)
+        replacement = self.client.post(endpoint, json={"label": "Company"})
+        self.assertEqual(replacement.status_code, 201)
+        self.assertEqual(replacement.json["label"], "Company")
+        self.assertNotEqual(replacement.json["id"], company["id"])
+        self.assertEqual(replacement.json["position"], len(subsection["fields"]))
+
+        generic = self.client.post(endpoint)
+        self.assertEqual(generic.status_code, 201)
+        self.assertEqual(generic.json["label"], "employment Field")
+
+        for payload in ({"label": "School"}, {"label": None}, ["Company"]):
+            with self.subTest(payload=payload):
+                self.assertEqual(self.client.post(endpoint, json=payload).status_code, 400)
+        self.assertEqual(Field.query.filter_by(subsection_id=subsection["id"]).count(),
+                         len(subsection["fields"]) + 1)
+
     def test_copy_preserves_subsections_and_fields_without_subsection_type(self):
         created = self.client.post("/resumes", json={
             "title": "Original", "sections": {"workHistory": True},

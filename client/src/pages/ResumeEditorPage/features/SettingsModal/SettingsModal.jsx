@@ -5,12 +5,14 @@ import { createPortal } from "react-dom";
 import { MdClose } from "react-icons/md";
 
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import useSectionDefinitions from "../../hooks/useSectionDefinitions";
 import ContainerSettings from "./ContainerSettings";
 import SectionSettings from "./SectionSettings";
 
 import styles from "./SettingsModal.module.css";
 
 const SettingsModal = ({ isSettingsModalOpen, setIsSettingsModalOpen, paperRef, toolbarRect, handleAddSubsection }) => {
+  const definitions = useSectionDefinitions();
   const isMobile = useMediaQuery("(max-width: 768px)");
   const anchorRef = useRef(null);
   const modalRef = useRef(null);
@@ -85,8 +87,8 @@ const SettingsModal = ({ isSettingsModalOpen, setIsSettingsModalOpen, paperRef, 
             
             <div className={styles.settingsModalScrollArea}>
             <div className={styles.settingsModalScrollArea}>
-              <ContainerSettings />
-              <SectionSettings setIsSettingsModalOpen={setIsSettingsModalOpen} handleAddSubsection={handleAddSubsection} />
+              <ContainerSettings definitions={definitions} />
+              <SectionSettings definitions={definitions} handleAddSubsection={handleAddSubsection} />
             </div>
             </div>
           </div>
