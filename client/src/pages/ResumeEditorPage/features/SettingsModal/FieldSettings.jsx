@@ -1,4 +1,5 @@
 import React from "react";
+import { useSortable } from "@dnd-kit/react/sortable";
 import { useDispatch, useSelector } from "react-redux";
 import { deleteFieldFromApi } from "@/services/resumeServices.js";
 import { deleteField, updateField } from "@/store/resumeSlice.js";
@@ -7,7 +8,7 @@ import { getTrimmedNodeString } from "@/features/Slate/helpers/getNodeString";
 import styles from "./SettingsModal.module.css";
 
 export default function FieldSettings({ fieldId, index, gridColumnsInput }) {
-    if (!fieldId) return null;
+    const { ref } = useSortable({ id: fieldId, index });
 
     const dispatch = useDispatch();
     const reduxFieldsById = useSelector((state) => state.resume.present.fields.byId);
@@ -75,7 +76,9 @@ export default function FieldSettings({ fieldId, index, gridColumnsInput }) {
 
     return (
         <div
-            key={fieldId}
+            ref={ref}
+            tabIndex={0}
+            aria-label={`Reorder ${fieldString}`}
             className={styles.fieldGridItemWrapper}
             style={{
                 gridColumnEnd: shouldSpanRemainingColumns
@@ -85,7 +88,6 @@ export default function FieldSettings({ fieldId, index, gridColumnsInput }) {
 
             }}
         >
-            {/* <p>Field {index + 1}</p> */}
             <p className={styles.fieldText}>{fieldString}</p>
             <button
                 className={styles.deleteFieldButton}
@@ -95,7 +97,7 @@ export default function FieldSettings({ fieldId, index, gridColumnsInput }) {
             </button>
             <div className={styles.fieldSettingsOptions}>
                 {(currentColumn !== 1 || fieldIsNewRow) && (
-                    <div className={styles.fieldSettingsOptionRow}>
+                    <label className={styles.fieldSettingsOptionRow}>
                         <input
                             type="checkbox"
                             checked={fieldIsNewRow}
@@ -112,10 +114,10 @@ export default function FieldSettings({ fieldId, index, gridColumnsInput }) {
                             }}
                         />
                         <span>Start New Row</span>
-                    </div>
+                    </label>
                 )}
                 {(isLastItemInIncompleteRow || isOnlyItemInRow) && (
-                    <div className={styles.fieldSettingsOptionRow}>
+                    <label className={styles.fieldSettingsOptionRow}>
                         <input
                             type="checkbox"
                             checked={fieldShouldFillRow}
@@ -134,7 +136,7 @@ export default function FieldSettings({ fieldId, index, gridColumnsInput }) {
                             }}
                         />
                         <span>Fill Row</span>
-                    </div>
+                    </label>
                 )}
             </div>
             {/* {fieldLabel} */}

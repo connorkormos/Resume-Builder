@@ -1,16 +1,41 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
+import { DragDropProvider, KeyboardSensor, PointerSensor } from "@dnd-kit/react";
+import { PointerActivationConstraints } from "@dnd-kit/dom";
 import { useDispatch } from "react-redux";
 import { MdExpandMore, MdExpandLess } from "react-icons/md";
 
 import { deleteSubsectionFromApi } from "@/services/resumeServices.js";
-import { deleteSubsection } from "@/store/resumeSlice.js";
+import { deleteSubsection, dndReorderFields } from "@/store/resumeSlice.js";
 import FieldSettings from "./FieldSettings.jsx";
 import styles from "./SettingsModal.module.css";
+
+const fieldSensors = [
+  PointerSensor.configure({
+    preventActivation: () => false,
+    activationConstraints: () => [new PointerActivationConstraints.Distance({ value: 5 })],
+  }),
+  KeyboardSensor,
+];
 
 export default function SubsectionSettings({ subsection, index, sectionTitle, gridColumnsInput }) {
   const dispatch = useDispatch();
   const [subsectionIsOpen, setSubsectionIsOpen] = useState(false);
+  const didDrag = useRef(false);
   const ExpandIcon = subsectionIsOpen ? MdExpandLess : MdExpandMore;
+
+  const handleFieldDrop = ({ canceled, operation }) => {
+    const { source, target } = operation;
+    if (canceled || !source || !target) return;
+
+    const toFieldId = subsection.fieldIds[source.index];
+    if (toFieldId == null || source.id === toFieldId) return;
+
+    dispatch(dndReorderFields({
+      subsectionId: subsection.id,
+      fromFieldId: source.id,
+      toFieldId,
+    }));
+  };
 
   const handleDeleteSubsection = async () => {
     if (!confirm(`Are you sure you want to delete the ${sectionTitle} subsection at index ${index}?`)) {
@@ -33,19 +58,32 @@ export default function SubsectionSettings({ subsection, index, sectionTitle, gr
       </p>
       {subsectionIsOpen && (
         <>
-          <div
-            className={styles.fieldGridWrapper}
-            style={{ gridTemplateColumns: `repeat(${gridColumnsInput}, 1fr)` }}
+          <DragDropProvider
+            sensors={fieldSensors}
+            onDragStart={() => { didDrag.current = true; }}
+            onDragEnd={handleFieldDrop}
           >
-            {subsection.fieldIds.map((fieldId, fieldIndex) => (
-              <FieldSettings
-                key={fieldId}
-                index={fieldIndex}
-                fieldId={fieldId}
-                gridColumnsInput={gridColumnsInput}
-              />
-            ))}
-          </div>
+            <div
+              onPointerDownCapture={() => { didDrag.current = false; }}
+              onClickCapture={(event) => {
+                if (didDrag.current && event.detail > 0) {
+                  event.preventDefault();
+                  event.stopPropagation();
+                }
+              }}
+              className={styles.fieldGridWrapper}
+              style={{ gridTemplateColumns: `repeat(${gridColumnsInput}, 1fr)` }}
+            >
+              {subsection.fieldIds.map((fieldId, fieldIndex) => (
+                <FieldSettings
+                  key={fieldId}
+                  index={fieldIndex}
+                  fieldId={fieldId}
+                  gridColumnsInput={gridColumnsInput}
+                />
+              ))}
+            </div>
+          </DragDropProvider>
           <div className={styles.subsectionSettingsRowWrapper}>
             <button className={styles.settingsModalDeleteButtonMain} onClick={handleDeleteSubsection}>
               Delete Subsection
