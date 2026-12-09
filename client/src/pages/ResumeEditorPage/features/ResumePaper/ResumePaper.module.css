@@ -249,15 +249,7 @@
   opacity: 1;
 }
 
-.endPageMarker {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  border-bottom: 1px solid red;
-  pointer-events: none;
-  z-index: 100000;
-}
+
 
 /* * PAPER PADDING COMPONENT STYLING * */
 
@@ -364,7 +356,6 @@
   .containerResizeHandle,
   .containerPreviewWidthLeft,
   .containerPreviewWidthRight,
-  .endPageMarker,
   .addContainerButton,
   .alertMessageWrapper,
 

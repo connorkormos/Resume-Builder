@@ -26,14 +26,15 @@ import UndoRedo from "./UndoRedo.jsx";
 import Copy from './Copy.jsx';
 import Save from './Save.jsx';
 import Print from './Print.jsx';
+import AddContainer from "./AddContainer.jsx";
 
 import styles from "../Toolbar.module.css";
 
 const RichTextToolbar = ({ editor, handlePrint }) => {
   const isMobile = useMediaQuery("(max-width: 768px)");
-    const user = useSelector((state) => state.user);
-    const resume = useSelector((state) => state.resume.present);
-  
+  const user = useSelector((state) => state.user);
+  const resume = useSelector((state) => state.resume.present);
+
   const resumeStyling = useSelector((state) => state.resume.present.styling);
   const sections = useSelector((state) => state.resume.present.sections);
   const containers = useSelector((state) => state.resume.present.containers);
@@ -150,6 +151,7 @@ const RichTextToolbar = ({ editor, handlePrint }) => {
             {bordersComponent}
             {/* {addSectionComponent} */}
             {resetStylingComponent}
+            <AddContainer />
             {undoRedoComponent}
             <div>
               {user?.id === resume?.userId ? (
@@ -180,12 +182,11 @@ const RichTextToolbar = ({ editor, handlePrint }) => {
         {indentationComponent}
         {linksComponent}
         {iconsComponent}
-        {/* {containersComponent} */}
         {bordersComponent}
         {gapComponent}
-        {/* {addSectionComponent} */}
         {resetStylingComponent}
         {undoRedoComponent}
+        <AddContainer />
       </div>
     </div>
   );

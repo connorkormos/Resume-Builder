@@ -12,7 +12,6 @@ import { EditorLayoutContext } from '@/context/EditorLayoutContext.js';
 import { dndReorderSections, resizeContainerPair } from "@/store/resumeSlice.js";
 
 import Container from "./components/Container.jsx";
-import EndPageMarker from "./components/EndPageMarker.jsx";
 import MarginRuler from "./components/MarginRuler/MarginRuler.jsx";
 
 import styles from "./ResumePaper.module.css";
@@ -261,7 +260,6 @@ const ResumePaper = forwardRef(function ResumePaper(props, ref) {
           >
             {resumeContainers}
           </DragDropProvider>
-          {/* <EndPageMarker pageRef={editorRef} resumePageNumber={resumePageNumber} /> */}
         </div>
       </div>
       {/* <div className={styles.addContainerButton + " " + styles.addColumnButton}>

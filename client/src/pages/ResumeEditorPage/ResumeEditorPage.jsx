@@ -128,15 +128,15 @@ const ResumeEditorPage = () => {
       setDismissedWarnings(remainingDismissals);
    }
 
-   const handleAddContainer = async (type) => {
-      if (reduxResume.containers.allIds.length >= 10) {
-         alert('Resumes cannot have more than 10 containers.');
-         return;
-      }
+   // const handleAddContainer = async (type) => {
+   //    if (reduxResume.containers.allIds.length >= 10) {
+   //       alert('Resumes cannot have more than 10 containers.');
+   //       return;
+   //    }
 
-      const updatedResume = await addContainerToApi(reduxResume, type);
-      if (updatedResume) dispatch(setResume(updatedResume));
-   };
+   //    const updatedResume = await addContainerToApi(reduxResume, type);
+   //    if (updatedResume) dispatch(setResume(updatedResume));
+   // };
 
    return (
       <div id="resume-editor" className={styles.resumeEditorContainer} onClick={handleBackgroundClick}>
@@ -169,7 +169,7 @@ const ResumeEditorPage = () => {
          {showNewResumeModal &&
             <NewResumeModal />
          }
-         {!isMobile && (
+         {/* {!isMobile && (
             <>
                <div className={styles.addRowButtonWrapper}>
                   <button className={styles.addRowButton} onClick={() => handleAddContainer('row')}>+ Row</button>
@@ -184,7 +184,7 @@ const ResumeEditorPage = () => {
                <button className={styles.addRowButton} onClick={() => handleAddContainer('row')}>+ Row</button>
                <button className={styles.addColumnButton} onClick={() => handleAddContainer('column')}>+ Column</button>
             </div>
-         )}
+         )} */}
       </div>
    )
 };

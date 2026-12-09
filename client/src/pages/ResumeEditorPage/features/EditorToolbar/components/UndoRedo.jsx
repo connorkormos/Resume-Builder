@@ -2,10 +2,12 @@ import { ActionCreators as UndoActionCreators } from "redux-undo";
 import { useDispatch } from "react-redux";
 import { FaUndo, FaRedo } from "react-icons/fa";
 
+import styles from '../Toolbar.module.css';
+
 export default function UndoRedo() {
   const dispatch = useDispatch();
   return (
-    <div className="flexRow">
+    <div className={styles.richTextToolbarWrapper}>
       <button
         data-toolbar-label="Undo"
         className="buttonMain"

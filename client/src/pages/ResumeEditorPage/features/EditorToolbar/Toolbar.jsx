@@ -13,15 +13,18 @@ import TopBar from "./components/TopBar.jsx";
 
 import styles from "./Toolbar.module.css";
 
-export default function Toolbar ({ handlePrint, toolbarRef }) {
+export default function Toolbar({ handlePrint, toolbarRef }) {
   const isMobile = useMediaQuery("(max-width: 768px)");
 
   const [tooltip, setTooltip] = useState(null);
 
   const showTooltip = (event) => {
-    const control = event.target.closest(
-      'button, input, a, [contenteditable="true"], svg',
-    );
+    const control =
+      event.target.closest('button, input, a, [contenteditable="true"]') ??
+      event.target.closest('svg');
+    // const control = event.target.closest(
+    //   'button, input, a, [contenteditable="true"], svg',
+    // );
     const label = control?.closest("[data-toolbar-label]")?.dataset
       .toolbarLabel;
     if (!label) {
@@ -43,37 +46,37 @@ export default function Toolbar ({ handlePrint, toolbarRef }) {
 
   return (
     <>
-    <div
-      ref={toolbarRef}
-      className={styles.toolbarContainer}
-      onMouseOver={showTooltip}
-      onMouseLeave={() => setTooltip(null)}
-      onFocus={showTooltip}
-      onBlur={() => setTooltip(null)}
-      onMouseDown={() => setTooltip(null)}
-      onKeyDown={(event) => event.key === "Escape" && setTooltip(null)}
+      <div
+        ref={toolbarRef}
+        className={styles.toolbarContainer}
+        onMouseOver={showTooltip}
+        onMouseLeave={() => setTooltip(null)}
+        onFocus={showTooltip}
+        onBlur={() => setTooltip(null)}
+        onMouseDown={() => setTooltip(null)}
+        onKeyDown={(event) => event.key === "Escape" && setTooltip(null)}
       >
-      {tooltip &&
-        createPortal(
-          <div
-          role="tooltip"
-          className={styles.tooltip}
-          style={{ left: tooltip.left, top: tooltip.top }}
-          >
-            {tooltip.label}
-          </div>,
-          document.body,
-        )}
+        {tooltip &&
+          createPortal(
+            <div
+              role="tooltip"
+              className={styles.tooltip}
+              style={{ left: tooltip.left, top: tooltip.top }}
+            >
+              {tooltip.label}
+            </div>,
+            document.body,
+          )}
         {!isMobile && (
           <Link to="/" data-toolbar-label="Home" className={styles.homeLink}>
             <FaArrowLeft />
           </Link>
         )}
-      <div className={styles.toolbarContent}>
-        <TopBar handlePrint={handlePrint} />
-        <RichTextToolbar editor={editor} handlePrint={handlePrint} />
+        <div className={styles.toolbarContent}>
+          <TopBar handlePrint={handlePrint} />
+          <RichTextToolbar editor={editor} handlePrint={handlePrint} />
+        </div>
       </div>
-    </div>
-        </>
+    </>
   );
 };
