@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { updateResume } from '@/store/resumeSlice.js';
 import { pageGridRows, resolveResumeLayout } from '@/utils/resumeLayout.js';
@@ -342,6 +342,14 @@ export default function useResumePagination(pageRefMap, setEmptyRowPages) {
   const dispatch = useDispatch();
   const resume = useSelector(state => state.resume.present);
 
+  const paused = useRef(false);
+  const scheduleMeasurement = useRef(null);
+  const setPaginationPaused = useCallback(value => {
+    if (paused.current === value) return;
+    paused.current = value;
+    if (!value) scheduleMeasurement.current?.();
+  }, []);
+
   useLayoutEffect(() => {
     const map = pageRefMap?.current ?? pageRefMap;
     if (!(map instanceof Map)) return;
@@ -354,13 +362,13 @@ export default function useResumePagination(pageRefMap, setEmptyRowPages) {
         if (ref?.current?.isConnected) applyPageTopSpacing(ref.current, index + 1);
       }
     };
-    updatePageTops();
+    if (!paused.current) updatePageTops();
     let stopped = false;
     let frame = null;
 
     const measure = () => {
       frame = null;
-      if (stopped || !pages[0].offsetWidth || !pages[0].offsetHeight) return;
+      if (stopped || paused.current || !pages[0].offsetWidth || !pages[0].offsetHeight) return;
       updatePageTops();
       const templates = prepareTemplates(resume, collectTemplates(pages));
       if (!templates) return;
@@ -387,8 +395,9 @@ export default function useResumePagination(pageRefMap, setEmptyRowPages) {
       }
     };
     const schedule = () => {
-      if (!stopped && frame === null) frame = requestAnimationFrame(measure);
+      if (!stopped && !paused.current && frame === null) frame = requestAnimationFrame(measure);
     };
+    scheduleMeasurement.current = schedule;
     const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(schedule);
     const mutations = new MutationObserver(schedule);
     for (const page of pages) {
@@ -402,6 +411,7 @@ export default function useResumePagination(pageRefMap, setEmptyRowPages) {
     document.fonts?.ready.then(schedule);
     schedule();
     return () => {
+      scheduleMeasurement.current = null;
       stopped = true;
       if (frame !== null) cancelAnimationFrame(frame);
       resize?.disconnect();
@@ -411,4 +421,6 @@ export default function useResumePagination(pageRefMap, setEmptyRowPages) {
       document.fonts?.removeEventListener('loadingdone', schedule);
     };
   });
+
+  return setPaginationPaused;
 }

@@ -107,7 +107,7 @@ const ResumeEditorPage = () => {
    const editorPageRefMap = useRef(new Map());
 
    useSharedHeadingWidths(editorPageRefMap);
-   useResumePagination(editorPageRefMap, setEmptyRowPages);
+   const setPaginationPaused = useResumePagination(editorPageRefMap, setEmptyRowPages);
 
 
    const handlePrint = usePrintResume(reduxResume, fullResumeRef);
@@ -156,7 +156,7 @@ const ResumeEditorPage = () => {
                   if (!editorPageRefMap.current.has(index)) {
                      editorPageRefMap.current.set(index, React.createRef());
                   } return (
-                     <ResumePaper emptyRowPages={emptyRowPages} toolbarRect={toolbarRect} key={index} resumePageNumber={index + 1} editorPageRef={editorPageRefMap.current.get(index)} />
+                     <ResumePaper setPaginationPaused={setPaginationPaused} emptyRowPages={emptyRowPages} toolbarRect={toolbarRect} key={index} resumePageNumber={index + 1} editorPageRef={editorPageRefMap.current.get(index)} />
                   );
                }
                )}

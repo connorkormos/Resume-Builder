@@ -242,6 +242,9 @@ const ResumePaper = forwardRef(function ResumePaper(props, ref) {
           id="editorPage"
         >
           <DragDropProvider
+            onDragStart={({ operation }) => {
+              if (operation.source?.type === "section") props.setPaginationPaused(true);
+            }}
             onDragOver={(event) => {
               const { source } = event.operation;
 
@@ -250,6 +253,7 @@ const ResumePaper = forwardRef(function ResumePaper(props, ref) {
               setSectionOrderPreview((currentItems) => move(currentItems ?? storedSectionIds, event));
             }}
             onDragEnd={(event) => {
+              props.setPaginationPaused(false);
               const { source } = event.operation;
 
               if (event.canceled) {
