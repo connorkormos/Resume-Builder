@@ -1,0 +1,22 @@
+.fieldWrapperDiv {
+  position: relative;
+  outline: 1px solid;
+  border-radius: 2px;
+  outline-offset: 1px;
+}
+
+.fieldDragHandle {
+  position: absolute;
+  width: auto;
+  height: auto;
+  top: 50%;
+  right: calc(100% + 2px);
+  transform: translateY(-50%);
+  cursor: grab;
+}
+
+.newRowDiv {
+  flex-basis: 100%;
+  width: 0;
+  height: 0;
+}

@@ -11,75 +11,6 @@
   /* width: 8.5in; */
 }
 
-.addSectionModalContainer {
-  position: absolute;
-  height: clamp(calc(var(--height-editor-page) / 2), max-content, 100vh);
-  width: clamp(calc(var(--width-editor-page) / 2), max-content, 100vw);
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-
-  padding: 1.5rem 2.5rem;
-
-  color: white;
-  background: var(--background-toolbar);
-  border: var(--border-main);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.25);
-  border-radius: var(--border-radius-rounded-main);
-
-  z-index: var(--z-modal);
-
-  h3 {
-    margin: 0;
-    padding: 0;
-    line-height: 1;
-  }
-
-  .addSectionModalContent {
-    margin: auto;
-    width: max-content;
-    font-size: 1rem;
-    display: flex;
-    /* flex-direction: column; */
-    gap: 2.5rem;
-
-    .addSectionToContainerColumn {
-      display: flex;
-      flex-direction: column;
-      /* justify-content: space-between; */
-      align-items: center;
-      gap: 1rem;
-      width: max-content;
-    }
-
-    .addSectionToContainerButton {
-      width: 100%;
-      background: var(--bootstrap-blue);
-      padding: 0 1rem;
-      border: none;
-      border-radius: var(--border-radius-main);
-    }
-  }
-
-  .closeButton {
-    font-size: 0.75rem;
-    line-height: 1;
-    position: absolute;
-    top: 0;
-    right: 0;
-    transform: translate(25%, -25%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 1.25rem;
-    width: 1.25rem;
-    border: 1px solid grey;
-    border-radius: 50%;
-    background: var(--background-toolbar);
-    cursor: pointer;
-  }
-}
-
 .alertMessageWrapper {
   position: absolute;
   margin-top: 2rem;
@@ -134,118 +65,6 @@
   top: calc(var(--height-editor-page) + var(--height-toolbar) * 2 + 2rem);
   left: 50%;
   transform: translateX(-50%);
-}
-
-.emptyContainerWrapperDiv {
-  margin: auto;
-  /* min-height: 50%; */
-  min-height: 5rem;
-  /* width: 100%; */
-  /* height: 100%; */
-
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-evenly;
-  gap: 1rem;
-
-  .deleteContainerButton {
-    position: relative;
-  }
-
-  .deleteContainerButton:is(:hover, :focus-visible)::after {
-    content: attr(aria-label);
-    position: absolute;
-    inset-block-end: calc(100% + 4px);
-    left: 50%;
-    bottom: 0;
-    transform: translate(-50%, 150%);
-    padding: 4px 8px;
-    border-radius: 4px;
-    background: #222;
-    color: white;
-    white-space: nowrap;
-  }
-
-  .deleteContainerIcon {
-    scale: 2;
-    cursor: pointer;
-  }
-}
-
-.containerWrapperDiv {
-  position: relative;
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
-
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
-
-  .addSectionToContainerWrapper {
-    position: absolute;
-
-    visibility: hidden;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    z-index: var(--z-main);
-
-    &.column {
-      width: 100%;
-      padding-top: 1.5rem;
-      /* height: 3rem; */
-      top: 100%;
-    }
-
-    &.row {
-      height: 100%;
-      top: 0;
-      left: 100%;
-      padding-left: 1rem;
-      width: max-content;
-
-      button {
-        position: static;
-        flex-shrink: 0;
-        white-space: nowrap;
-      }
-    }
-
-    button {
-      position: absolute;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.5rem 1rem;
-      font-size: 0.75rem;
-      line-height: 1;
-      background: var(--background-toolbar);
-      border: var(--border-toolbar-button);
-      border-radius: var(--border-radius-main);
-      cursor: pointer;
-      color: white;
-    }
-  }
-
-  &:hover>.addSectionToContainerWrapper,
-  &:focus-within>.addSectionToContainerWrapper {
-    visibility: visible;
-  }
-}
-
-@media screen {
-  .containerWrapperDiv {
-    transition: box-shadow 50ms ease;
-  }
-
-  .containerWrapperDiv:hover {
-    z-index: 1;
-    box-shadow: 0 0 8px 2px rgb(0 0 0 / 50%);
-  }
 }
 
 .containerResizeHandle {
@@ -409,8 +228,6 @@
   .containerPreviewWidthRight,
   .addContainerButton,
   .alertMessageWrapper,
-
-  .addSectionToContainerWrapper,
   .addRowButtonWrapper {
     display: none !important;
   }

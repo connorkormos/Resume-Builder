@@ -1,6 +1,7 @@
 .slateFieldWrapper {
   padding: 0 1rem;
   margin: 0 -1rem;
+  /* overflow: hidden; */
   cursor: pointer;
 }
 
@@ -9,4 +10,23 @@
         padding: 0 0;
         margin: 0 0;
     }
+}
+
+.selected {
+  background-color: #316ac5;
+  /* line-height: 1.5; */
+}
+
+.selected > svg {
+   color: HighlightText;
+}
+
+@media print {
+   .selected {
+      background-color: transparent;
+   }
+
+   .selected > svg {
+      color: inherit;
+   }
 }

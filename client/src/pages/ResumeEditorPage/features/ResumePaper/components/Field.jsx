@@ -5,6 +5,8 @@ import { useSelector } from "react-redux";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { MdDragIndicator } from "react-icons/md";
 
+import styles from "./Field.module.css";
+
 // import { getNodeString } from '@/helpers/getNodeString';
 
 const Field = ({ index, fieldId, layout, parentLayoutDict }) => {
@@ -62,7 +64,7 @@ const Field = ({ index, fieldId, layout, parentLayoutDict }) => {
 
   useEffect(() => {
     if (field.layout.startNewRow) {
-      setNewRowDiv(<div style={{ flexBasis: "100%", width: 0, height: 0 }} />);
+      setNewRowDiv(<div className={styles.newRowDiv} />);
     } else {
       setNewRowDiv(null);
     }
@@ -131,19 +133,16 @@ const Field = ({ index, fieldId, layout, parentLayoutDict }) => {
 
   return (
     <div
-      className="resumeField"
+      className={`${styles.fieldWrapperDiv} resumeField`}
       data-field-id={fieldId}
       ref={ref}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       style={{
         ...fieldWrapperStyling,
-        position: "relative",
         marginBottom: !isLastFieldInSubsection ? resumeGap.field || "0rem" : "0rem",
       //   marginLeft: '-0.25rem',
-        outline: `1px solid ${isHovered ? "rgba(0, 0, 0, 0.5)" : "transparent"}`,
-        borderRadius: "2px",
-        outlineOffset: "1px",
+        outlineColor: isHovered ? "rgba(0, 0, 0, 0.5)" : "transparent",
         textAlign: autoTextAlign,
       }}
     >
@@ -152,15 +151,7 @@ const Field = ({ index, fieldId, layout, parentLayoutDict }) => {
           ref={handleRef}
           type="button"
           aria-label={`Drag ${field.label}`}
-          style={{
-            position: "absolute",
-            width: "auto",
-            height: "auto",
-            top: "50%",
-            right: "calc(100% + 2px)",
-            transform: "translateY(-50%)",
-            cursor: "grab",
-          }}
+          className={styles.fieldDragHandle}
         />
       )}
       <SlateField

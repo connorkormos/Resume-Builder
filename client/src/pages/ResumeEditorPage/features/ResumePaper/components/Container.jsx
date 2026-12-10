@@ -11,7 +11,8 @@ import { deleteContainer } from '@/store/resumeSlice.js';
 import Section from "./Section.jsx";
 import AddSectionModal from "./AddSectionModal.jsx";
 
-import styles from "../ResumePaper.module.css";
+import styles from "./Container.module.css";
+import paperStyles from "../ResumePaper.module.css";
 
 const Container = ({
   container,
@@ -152,19 +153,19 @@ const Container = ({
         {rightContainerId && (
           <div>
             {isResizingPair && (
-              <p className={styles.containerPreviewWidthLeft}>
+              <p className={paperStyles.containerPreviewWidthLeft}>
                 {previewWidthStrings[0]}
               </p>
             )}
             <button
               type="button"
-              className={styles.containerResizeHandle}
+              className={paperStyles.containerResizeHandle}
               aria-label="Resize adjacent containers"
               onPointerDown={(event) => onStartResize(resizeTrackId, event)}
               onKeyDown={(event) => onResizeWithKeyboard(resizeTrackId, event)}
             />
             {isResizingPair && (
-              <p className={styles.containerPreviewWidthRight}>
+              <p className={paperStyles.containerPreviewWidthRight}>
                 {previewWidthStrings[1]}
               </p>
             )}

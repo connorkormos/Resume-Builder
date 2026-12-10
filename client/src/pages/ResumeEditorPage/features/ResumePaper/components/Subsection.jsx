@@ -8,6 +8,8 @@ import { dndReorderFields } from "@/store/resumeSlice";
 
 import Field from "./Field";
 
+import styles from "./Subsection.module.css";
+
 export default function Subsection({ subsection, resumePageNumber }) {
   const dispatch = useDispatch();
 
@@ -59,13 +61,11 @@ export default function Subsection({ subsection, resumePageNumber }) {
 
   return (
     <div
-      className="resumeSubsection"
+      className={`${styles.subsectionWrapperDiv} resumeSubsection`}
       data-subsection-id={subsection.id}
       style={{
         ...parentLayoutDict,
         marginBottom: isLastSubsection ? "0rem" : resumeGap?.subsection || "0rem",
-        position: "relative",
-        boxSizing: "border-box",
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
@@ -74,16 +74,7 @@ export default function Subsection({ subsection, resumePageNumber }) {
       {isHovered && section.subsectionIds.length > 1 && (
         <MdDragIndicator
           ref={handleRef}
-          style={{
-            position: "absolute",
-            top: "50%",
-            transform: "translateY(-50%)",
-            left: "100%",
-            height: "2rem",
-            width: "auto",
-            cursor: "grab",
-            zIndex: 10,
-          }}
+          className={styles.subsectionDragHandle}
         />
       )}
       <DragDropProvider

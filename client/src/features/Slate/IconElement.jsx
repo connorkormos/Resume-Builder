@@ -5,7 +5,7 @@ import { ICONS_MAP } from '@/lib/iconLibrary';
 
 import { roundParseFloat } from "@/utils/formatters";
 
-import styles from './IconElement.module.css';
+import styles from './Slate.module.css';
 
 const IconElement = ({ element, attributes, children, inheritedFontSize, inheritedLineHeight }) => {
    const editor = useSlateStatic();

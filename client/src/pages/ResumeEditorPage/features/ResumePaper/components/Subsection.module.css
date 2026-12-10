@@ -1,0 +1,15 @@
+.subsectionWrapperDiv {
+  position: relative;
+  box-sizing: border-box;
+}
+
+.subsectionDragHandle {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 100%;
+  height: 2rem;
+  width: auto;
+  cursor: grab;
+  z-index: 10;
+}

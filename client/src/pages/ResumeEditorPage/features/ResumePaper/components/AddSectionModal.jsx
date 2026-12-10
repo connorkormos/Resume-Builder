@@ -2,7 +2,7 @@ import React from "react";
 import { useSelector } from "react-redux";
 import useSectionDefinitions from "../../../hooks/useSectionDefinitions";
 import useContainerSections from "../../../hooks/useContainerSections";
-import styles from "../ResumePaper.module.css";
+import styles from "./AddSectionModal.module.css";
 
 export default function AddSectionModal({ container, show, onClose }) {
 
