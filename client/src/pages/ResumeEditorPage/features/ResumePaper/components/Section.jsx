@@ -44,20 +44,17 @@ const sectionPointerSensor = PointerSensor.configure({
 
 const sectionSensors = [sectionPointerSensor, KeyboardSensor];
 
-const Section = ({ section, index, presentation, resumePageNumber, paperRef, toolbarRect, widthResizeProps, widthPreview }) => {
-
-  // console.log("SECTION PRESENTATION: ", presentation);
-  const container = useSelector((state) => state.resume.present.containers.byId[section.containerId]);
+const Section = ({ section, container, fragmentPage, index, presentation, resumePageNumber, paperRef, toolbarRect, widthResizeProps, widthPreview }) => {
 
   const dispatch = useDispatch();
 
   const { ref } = useSortable({
-    id: section.id,
+    id: `section:${fragmentPage}:${section.id}`,
     index,
     type: "section",
     accept: "section",
-    group: container.id,
-    data: { containerId: container.id },
+    group: `container:${resumePageNumber}:${container.id}`,
+    data: { containerId: container.id, sectionId: section.id, pageNumber: resumePageNumber, fragmentPage },
     sensors: sectionSensors,
   });
 
@@ -70,8 +67,8 @@ const Section = ({ section, index, presentation, resumePageNumber, paperRef, too
   const continuesOnLaterPage = section.subsectionIds?.some(subsectionId => {
     const subsection = reduxSubsectionsById[subsectionId];
     return subsection && (
-      subsection.pageNumber > resumePageNumber ||
-      subsection.fieldIds.some(fieldId => reduxFieldsById[fieldId]?.pageNumber > resumePageNumber)
+      subsection.pageNumber > fragmentPage ||
+      subsection.fieldIds.some(fieldId => reduxFieldsById[fieldId]?.pageNumber > fragmentPage)
     );
   });
 
@@ -82,17 +79,17 @@ const Section = ({ section, index, presentation, resumePageNumber, paperRef, too
       return null;
     }
 
-    let subsectionHasContentOnCurrentResumePage = subsection.pageNumber === resumePageNumber;
+    let subsectionHasContentOnCurrentResumePage = subsection.pageNumber === fragmentPage;
     const subsectionFields = subsection.fieldIds.map(fieldId => reduxFieldsById[fieldId]);
     for (const field of subsectionFields ?? []) {
-      if (field.pageNumber === resumePageNumber) {
+      if (field.pageNumber === fragmentPage) {
         subsectionHasContentOnCurrentResumePage = true;
         break;
       }
     }
     if (!subsectionHasContentOnCurrentResumePage) return null;
 
-    return <Subsection key={subsection.id} subsection={subsection} resumePageNumber={resumePageNumber} />;
+    return <Subsection key={subsection.id} subsection={subsection} resumePageNumber={fragmentPage} />;
   });
 
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);

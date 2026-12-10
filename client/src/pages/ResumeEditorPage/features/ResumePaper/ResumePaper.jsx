@@ -1,15 +1,13 @@
 import React, { forwardRef, useEffect, useRef, useState, useContext } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { ActionCreators as UndoActionCreators } from "redux-undo";
-import { DragDropProvider } from "@dnd-kit/react";
-import { move } from "@dnd-kit/helpers";
 
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { resolveResumePresentation } from '@/utils/resumePresentation.js';
 import { pageGridRows, resizeColumnWidths } from '@/utils/resumeLayout.js';
 import { PaddingPreviewContext } from '@/context/PaddingPreviewContext.js';
 import { EditorLayoutContext } from '@/context/EditorLayoutContext.js';
-import { dndReorderSections, resizeContainerPair } from "@/store/resumeSlice.js";
+import { resizeContainerPair } from "@/store/resumeSlice.js";
 
 import Container from "./components/Container.jsx";
 import MarginRuler from "./components/MarginRuler/MarginRuler.jsx";
@@ -36,16 +34,12 @@ const ResumePaper = forwardRef(function ResumePaper(props, ref) {
   const sectionsById = reduxResume.sections.byId;
   const paddingPreview = useContext(PaddingPreviewContext)?.preview;
 
-  const [sectionOrderPreview, setSectionOrderPreview] = useState(null);
-  const containerOrder = containers.allIds;
-  const storedSectionIds = Object.fromEntries(containerOrder.map(id => [id, containers.byId[id]?.sectionIds ?? []]));
-  const containerSectionIds = sectionOrderPreview ?? storedSectionIds;
   const [previewWidths, setPreviewWidths] = useState(null);
   const resizeState = useRef(null);
   const previewWidthsRef = useRef(null);
 
   const presentation = resolveResumePresentation(reduxResume, {
-    sectionIds: containerSectionIds,
+    sectionIds: props.sectionPreview?.order,
     widths: previewWidths,
     padding: paddingPreview,
   });
@@ -193,6 +187,7 @@ const ResumePaper = forwardRef(function ResumePaper(props, ref) {
     return (
       <Container
         key={container.id}
+        sectionPreview={props.sectionPreview}
         container={container}
         presentation={presentation.containersById[containerId]}
         sectionPresentations={presentation.sectionsById}
@@ -241,36 +236,7 @@ const ResumePaper = forwardRef(function ResumePaper(props, ref) {
           ref={editorRef}
           id="editorPage"
         >
-          <DragDropProvider
-            onDragStart={({ operation }) => {
-              if (operation.source?.type === "section") props.setPaginationPaused(true);
-            }}
-            onDragOver={(event) => {
-              const { source } = event.operation;
-
-              if (source?.type === "container") return;
-
-              setSectionOrderPreview((currentItems) => move(currentItems ?? storedSectionIds, event));
-            }}
-            onDragEnd={(event) => {
-              props.setPaginationPaused(false);
-              const { source } = event.operation;
-
-              if (event.canceled) {
-                if (source?.type === "section") {
-                  setSectionOrderPreview(null);
-                }
-
-                return;
-              }
-
-              if (source?.type === "container") return;
-              dispatch(dndReorderSections({ dndKitDict: containerSectionIds }));
-              setSectionOrderPreview(null);
-            }}
-          >
-            {resumeContainers}
-          </DragDropProvider>
+          {resumeContainers}
         </div>
       </div>
       {/* <div className={styles.addContainerButton + " " + styles.addColumnButton}>

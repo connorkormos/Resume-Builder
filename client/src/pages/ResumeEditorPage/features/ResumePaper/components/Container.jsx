@@ -50,6 +50,7 @@ const EmptyContainerSettings = ({ containerId, paperRef, toolbarRect }) => {
 const Container = ({
   container,
   presentation,
+  sectionPreview,
   sectionPresentations,
   sectionsById,
   containerPreviewWidths,
@@ -65,10 +66,11 @@ const Container = ({
   const dispatch = useDispatch();
 
   const { ref } = useDroppable({
-    id: container.id,
+    id: `container:${resumePageNumber}:${container.id}`,
+    data: { containerId: container.id, pageNumber: resumePageNumber },
     type: "container",
     accept: "section",
-    collisionPriority: CollisionPriority.High,
+    collisionPriority: CollisionPriority.Low,
   });
 
 
@@ -79,6 +81,7 @@ const Container = ({
   const reduxFieldsById = useSelector(state => state.resume.present.fields.byId);
 
   const visibleIds = renderedIds.filter(sectionId => {
+    if (sectionPreview?.sectionId === sectionId) return sectionPreview.pageNumber === resumePageNumber;
     const section = sectionsById[sectionId];
     if (!section) return false;
     let sectionHasContentOnCurrentResumePage = section.pageNumber === resumePageNumber;
@@ -117,6 +120,8 @@ const Container = ({
     return (
       <Section
         key={sectionId}
+        container={container}
+        fragmentPage={sectionPreview?.sectionId === sectionId ? sectionPreview.fragmentPage : resumePageNumber}
         section={section}
         index={index}
         presentation={{

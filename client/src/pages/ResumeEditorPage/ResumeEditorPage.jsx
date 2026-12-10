@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { DragDropProvider } from "@dnd-kit/react";
 import { useSelector, useDispatch } from 'react-redux';
 import { useLocation, useParams } from 'react-router-dom';
 import { ActionCreators as UndoActionCreators } from "redux-undo";
 
-import { toggleAllSectionIds, setResume, setActiveEditorId, setActiveSectionId } from '@/store/resumeSlice.js';
+import { dndReorderSections, toggleAllSectionIds, setResume, setActiveEditorId, setActiveSectionId } from '@/store/resumeSlice.js';
 
 import { useElementRect } from '@/hooks/useElementRect.js';
 import { useMediaQuery } from '@/hooks/useMediaQuery.js';
@@ -110,6 +111,48 @@ const ResumeEditorPage = () => {
    const setPaginationPaused = useResumePagination(editorPageRefMap, setEmptyRowPages);
 
 
+   const [sectionPreview, setSectionPreview] = useState(null);
+
+   function previewSectionDrop(event) {
+      const { source, target, position } = event.operation;
+      if (source?.type !== 'section') return;
+      // React renders the shared preview. Keep the sortable plugin from moving the same nodes.
+      event.preventDefault();
+      if (!target || target.id === source.id) return;
+      const { sectionId, fragmentPage } = source.data;
+      const { containerId, pageNumber, sectionId: anchorId } = target.data;
+      if (anchorId === sectionId) return;
+      const destination = reduxResume.containers.byId[containerId];
+      const origin = reduxResume.containers.byId[reduxResume.sections.byId[sectionId].containerId];
+      if (!destination) return;
+      const ids = destination.sectionIds.filter(id => id !== sectionId);
+      const axis = destination.type === 'row' ? 'x' : 'y';
+      const after = position.current[axis] > target.shape?.center[axis];
+      let index = ids.length;
+      if (anchorId != null) {
+         index = ids.indexOf(anchorId) + Number(after);
+      } else {
+         // Container padding belongs to this page's slice of the persisted order.
+         const boundary = ids.findIndex(id => after
+            ? reduxResume.sections.byId[id].pageNumber > pageNumber
+            : reduxResume.sections.byId[id].pageNumber >= pageNumber);
+         if (boundary >= 0) index = boundary;
+      }
+      ids.splice(index, 0, sectionId);
+      setSectionPreview({
+         sectionId, fragmentPage, pageNumber,
+         order: { [origin.id]: origin.sectionIds.filter(id => id !== sectionId), [containerId]: ids },
+      });
+   }
+
+   function finishSectionDrop({ operation, canceled }) {
+      if (!canceled && operation.target && sectionPreview) {
+         dispatch(dndReorderSections({ dndKitDict: sectionPreview.order }));
+      }
+      setSectionPreview(null);
+      setPaginationPaused(false);
+   }
+
    const handlePrint = usePrintResume(reduxResume, fullResumeRef);
 
    const [dismissedWarnings, setDismissedWarnings] = useState([]);
@@ -151,17 +194,29 @@ const ResumeEditorPage = () => {
          <Toolbar toolbarRef={toolbarRef} handlePrint={() => handlePrint()} />
          <Outline />
          <PaddingPreviewContext.Provider value={{ preview: paddingPreview, setPreview: setPaddingPreview }}>
-            <div ref={fullResumeRef}>
-               {Array.from({ length: resumePageCount }, (_, index) => {
-                  if (!editorPageRefMap.current.has(index)) {
-                     editorPageRefMap.current.set(index, React.createRef());
-                  } return (
-                     <ResumePaper setPaginationPaused={setPaginationPaused} emptyRowPages={emptyRowPages} toolbarRect={toolbarRect} key={index} resumePageNumber={index + 1} editorPageRef={editorPageRefMap.current.get(index)} />
-                  );
-               }
-               )}
-               {/* {!isMobile && <MarginRuler pageRef={editorPageRef} />} */}
-            </div>
+            <DragDropProvider
+               onDragStart={() => setPaginationPaused(true)}
+               onDragOver={previewSectionDrop}
+               onDragEnd={finishSectionDrop}
+            >
+               <div ref={fullResumeRef}>
+                  {Array.from({ length: resumePageCount }, (_, index) => {
+                     if (!editorPageRefMap.current.has(index)) {
+                        editorPageRefMap.current.set(index, React.createRef());
+                     }
+                     return (
+                        <ResumePaper
+                           key={index}
+                           resumePageNumber={index + 1}
+                           editorPageRef={editorPageRefMap.current.get(index)}
+                           sectionPreview={sectionPreview}
+                           emptyRowPages={emptyRowPages}
+                           toolbarRect={toolbarRect}
+                        />
+                     );
+                  })}
+               </div>
+            </DragDropProvider>
          </PaddingPreviewContext.Provider>
          {showNewResumeModal &&
             <NewResumeModal />
