@@ -6,11 +6,11 @@ import { planContainerMove, resolveResumeLayout, getColumnWidthLimits, ROW_CONTE
 import useContainerSections from '../../hooks/useContainerSections';
 import styles from './SettingsModal.module.css';
 
-export default function ContainerSettings({ definitions }) {
+export default function ContainerSettings({ containerId, definitions }) {
   const dispatch = useDispatch();
   const resume = useSelector(state => state.resume.present);
   const section = resume.sections.byId[resume.activeSectionIds[0]];
-  const container = resume.containers.byId[section?.containerId];
+  const container = resume.containers.byId[containerId ?? section?.containerId];
   const [widthInput, setWidthInput] = useState(null);
   const { availableSections, addSectionToContainer, isAdding } = useContainerSections(container, definitions);
   if (!container) return null;

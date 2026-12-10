@@ -1,18 +1,51 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useDroppable } from "@dnd-kit/react";
 import { CollisionPriority } from "@dnd-kit/abstract";
 
 import { FaTrashCan } from "react-icons/fa6";
+import { MdSettings } from "react-icons/md";
 
 import { useSectionWidthResize } from '../hooks/useSectionWidthResize.js';
 import { deleteContainer } from '@/store/resumeSlice.js';
 
 import Section from "./Section.jsx";
 import AddSectionModal from "./AddSectionModal.jsx";
+import SettingsModal from "../../SettingsModal/SettingsModal.jsx";
 
 import styles from "./Container.module.css";
 import paperStyles from "../ResumePaper.module.css";
+
+const EmptyContainerSettings = ({ containerId, paperRef, toolbarRect }) => {
+  const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
+  const triggerRef = useRef(null);
+
+  return (
+    <>
+      <button
+        type="button"
+        ref={triggerRef}
+        className={styles.emptyContainerSettingsButton}
+        aria-label="Container settings"
+        aria-expanded={isSettingsModalOpen}
+        title="Settings"
+        onClick={() => setIsSettingsModalOpen(open => !open)}
+      >
+        <MdSettings aria-hidden="true" />
+      </button>
+      {isSettingsModalOpen && (
+        <SettingsModal
+          emptyContainerId={containerId}
+          isSettingsModalOpen={isSettingsModalOpen}
+          setIsSettingsModalOpen={setIsSettingsModalOpen}
+          triggerRef={triggerRef}
+          paperRef={paperRef}
+          toolbarRect={toolbarRect}
+        />
+      )}
+    </>
+  );
+};
 
 const Container = ({
   container,
@@ -136,6 +169,11 @@ const Container = ({
       >
         {!renderedIds.length && (
           <div data-empty-container className={styles.emptyContainerWrapperDiv}>
+            <EmptyContainerSettings
+              containerId={container.id}
+              paperRef={paperRef}
+              toolbarRect={toolbarRect}
+            />
             <h2>Empty {container.type.charAt(0).toUpperCase() + container.type.slice(1)}</h2>
             <button
               type="button"

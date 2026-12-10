@@ -11,7 +11,15 @@ import SectionSettings from "./SectionSettings";
 
 import styles from "./SettingsModal.module.css";
 
-const SettingsModal = ({ isSettingsModalOpen, setIsSettingsModalOpen, paperRef, toolbarRect, handleAddSubsection }) => {
+const SettingsModal = ({
+  isSettingsModalOpen,
+  setIsSettingsModalOpen,
+  paperRef,
+  toolbarRect,
+  handleAddSubsection,
+  emptyContainerId,
+  triggerRef,
+}) => {
   const definitions = useSectionDefinitions();
   const isMobile = useMediaQuery("(max-width: 768px)");
   const anchorRef = useRef(null);
@@ -23,7 +31,11 @@ const SettingsModal = ({ isSettingsModalOpen, setIsSettingsModalOpen, paperRef, 
     if (!isSettingsModalOpen) return;
 
     const handleOutsideClick = (event) => {
-      if (modalRef.current && !modalRef.current.contains(event.target)) {
+      if (
+        modalRef.current &&
+        !modalRef.current.contains(event.target) &&
+        !triggerRef?.current?.contains(event.target)
+      ) {
         setIsSettingsModalOpen(false);
       }
     };
@@ -33,7 +45,7 @@ const SettingsModal = ({ isSettingsModalOpen, setIsSettingsModalOpen, paperRef, 
     return () => {
       document.removeEventListener("click", handleOutsideClick, true);
     };
-  }, [isSettingsModalOpen, setIsSettingsModalOpen]);
+  }, [isSettingsModalOpen, setIsSettingsModalOpen, triggerRef]);
 
   useLayoutEffect(() => {
     const modal = modalRef.current;
@@ -86,10 +98,12 @@ const SettingsModal = ({ isSettingsModalOpen, setIsSettingsModalOpen, paperRef, 
             />
             
             <div className={styles.settingsModalScrollArea}>
-            <div className={styles.settingsModalScrollArea}>
-              <ContainerSettings definitions={definitions} />
-              <SectionSettings definitions={definitions} handleAddSubsection={handleAddSubsection} />
-            </div>
+              <div className={styles.settingsModalScrollArea}>
+                <ContainerSettings containerId={emptyContainerId} definitions={definitions} />
+                {emptyContainerId == null && (
+                  <SectionSettings definitions={definitions} handleAddSubsection={handleAddSubsection} />
+                )}
+              </div>
             </div>
           </div>
         </>,

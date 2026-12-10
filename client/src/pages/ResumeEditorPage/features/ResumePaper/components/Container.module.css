@@ -35,6 +35,18 @@
   }
 }
 
+.emptyContainerSettingsButton {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  z-index: var(--z-modal);
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 1.5rem;
+}
+
 .containerWrapperDiv {
   position: relative;
   align-self: stretch;
@@ -111,6 +123,7 @@
 }
 
 @media print {
+  .emptyContainerSettingsButton,
   .addSectionToContainerWrapper {
     display: none !important;
   }
