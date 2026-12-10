@@ -368,14 +368,18 @@
   .printPageRef {
     position: relative;
     width: 8.5in;
-    /* height: 11in; */
-
-    height: auto;
+    height: 11in;
+    max-width: none;
+    max-height: none;
     overflow: visible;
 
-    margin: 0;
+    margin: 0 !important;
     padding: 0;
     box-sizing: border-box;
+  }
+
+  .printPageRef + .printPageRef {
+    break-before: page;
   }
 
   .printPageRef>.editingPageContainer {
@@ -389,9 +393,7 @@
     /* Preserve the editor's layout and line wrapping.
        !important overrides presentation.pageStyle's inline 100%. */
     width: 5.95in !important;
-    /* height: 7.7in !important; */
-    height: auto !important;
-    min-height: 7.7in;
+    height: 7.7in !important;
     overflow: visible;
 
     transform: none;

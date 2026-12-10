@@ -13,6 +13,8 @@ import {
   getCascadedLineHeight,
 } from "@/features/Slate/helpers/leafHelpers.js";
 
+import styles from "./Slate.module.css";
+
 const getMinWidth = ({
    text,
    fontSize = '16px',
@@ -111,12 +113,13 @@ const SlateField = ({ field }) => {
 
   return (
     <div
-      style={{
-        padding: "0 1rem",
-        margin: "0 -1rem",
-        cursor: "pointer",
-        //   display: 'inline-block',
-      }}
+      className={styles.slateFieldWrapper}
+      // style={{
+      //   padding: "0 1rem",
+      //   margin: "0 -1rem",
+      //   cursor: "pointer",
+      //   //   display: 'inline-block',
+      // }}
     >
       <Slate
         editor={editor}
