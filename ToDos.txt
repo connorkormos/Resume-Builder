@@ -60,6 +60,9 @@ MEDIUM BUGS:
 
 SMALL BUGS:
 
+-Padding adjustments can shoot back to their original value
+   -Example to recreate issue:  Increase padding enough to move section to next page.  Then drag it to decrease it.  When it moves back to the first page, it will revert to the value it was prior to starting the drag.
+
 -Section Borders can overflow off page
 
 -Indenting bullets can only go to a second level

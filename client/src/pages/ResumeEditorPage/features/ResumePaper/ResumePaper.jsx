@@ -144,41 +144,32 @@ const ResumePaper = forwardRef(function ResumePaper(props, ref) {
     };
   }, [dispatch]);
 
+  const contentPages = new Map();
+  for (const id of presentation.containerIds) {
+    const pages = new Set();
+    for (const sectionId of containers.byId[id].sectionIds) {
+      const section = sectionsById[sectionId];
+      pages.add(section.pageNumber);
+      for (const subsectionId of section.subsectionIds) {
+        const subsection = reduxSubsectionsById[subsectionId];
+        pages.add(subsection.pageNumber);
+        for (const fieldId of subsection.fieldIds) pages.add(reduxFieldsById[fieldId].pageNumber);
+      }
+    }
+    contentPages.set(id, pages);
+  }
+
+  const showContinuationTargets = props.isDraggingSection && resumePageNumber > 1 &&
+    resolvedLayout.columnIds.some(id => contentPages.get(id)?.has(resumePageNumber));
+
   const visibleContainers = new Set();
   const resumeContainers = presentation.containerIds.map((containerId) => {
     const container = containers.byId[containerId];
-
-    if (!container) {
-      console.error(`Container with ID ${containerId} not found.`);
-      return null;
-    }
-
-    let containerHasContentOnCurrentResumePage = false;
-    const containerSections = container.sectionIds.map(sectionId => sectionsById[sectionId]);
-    for (const section of containerSections) {
-      if (section.pageNumber === resumePageNumber) {
-        containerHasContentOnCurrentResumePage = true;
-        break; // No need to check further sections if one is on the current resume page
-      }
-      const sectionSubsections = section.subsectionIds.map(subsectionId => reduxSubsectionsById[subsectionId]);
-      for (const subsection of sectionSubsections) {
-        if (subsection.pageNumber === resumePageNumber) {
-          containerHasContentOnCurrentResumePage = true;
-          break; // No need to check further subsections if one is on the current resume page
-        }
-        const subsectionFields = subsection.fieldIds.map(fieldId => reduxFieldsById[fieldId]);
-        for (const field of subsectionFields) {
-          if (field.pageNumber === resumePageNumber) {
-            containerHasContentOnCurrentResumePage = true;
-            break; // No need to check further fields if one is on the current resume page
-          }
-        }
-      }
-    }
-
-    if (!containerHasContentOnCurrentResumePage && container.sectionIds.length > 0) {
-      return null;
-    }
+    const pages = contentPages.get(containerId);
+    // A shorter column still owns its grid track beside a continuing column.
+    const isContinuationTarget = showContinuationTargets && container.type === 'column' &&
+      pages.size > 0 && [...pages].every(page => page < resumePageNumber);
+    if (pages.size && !pages.has(resumePageNumber) && !isContinuationTarget) return null;
 
     if (container.type === 'row' && !container.sectionIds.length &&
         (props.emptyRowPages[containerId] ?? 1) !== resumePageNumber) return null;
@@ -194,7 +185,7 @@ const ResumePaper = forwardRef(function ResumePaper(props, ref) {
         sectionsById={sectionsById}
         onStartResize={startResize}
         containerPreviewWidths={previewWidths}
-        rightContainerId={resolvedLayout.resizeNeighborsByContainerId[containerId]}
+        rightContainerId={isContinuationTarget ? null : resolvedLayout.resizeNeighborsByContainerId[containerId]}
         resizeTrackId={resolvedLayout.resizeTrackByContainerId[containerId]}
         onResizeWithKeyboard={resizeWithKeyboard}
         resumePageNumber={resumePageNumber}

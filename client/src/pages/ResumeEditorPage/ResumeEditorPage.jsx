@@ -111,6 +111,7 @@ const ResumeEditorPage = () => {
    const setPaginationPaused = useResumePagination(editorPageRefMap, setEmptyRowPages);
 
 
+   const [isDraggingSection, setIsDraggingSection] = useState(false);
    const [sectionPreview, setSectionPreview] = useState(null);
 
    function previewSectionDrop(event) {
@@ -150,6 +151,7 @@ const ResumeEditorPage = () => {
          dispatch(dndReorderSections({ dndKitDict: sectionPreview.order }));
       }
       setSectionPreview(null);
+      setIsDraggingSection(false);
       setPaginationPaused(false);
    }
 
@@ -195,7 +197,10 @@ const ResumeEditorPage = () => {
          <Outline />
          <PaddingPreviewContext.Provider value={{ preview: paddingPreview, setPreview: setPaddingPreview }}>
             <DragDropProvider
-               onDragStart={() => setPaginationPaused(true)}
+               onDragStart={() => {
+                  setPaginationPaused(true);
+                  setIsDraggingSection(true);
+               }}
                onDragOver={previewSectionDrop}
                onDragEnd={finishSectionDrop}
             >
@@ -209,6 +214,7 @@ const ResumeEditorPage = () => {
                            key={index}
                            resumePageNumber={index + 1}
                            editorPageRef={editorPageRefMap.current.get(index)}
+                           isDraggingSection={isDraggingSection}
                            sectionPreview={sectionPreview}
                            emptyRowPages={emptyRowPages}
                            toolbarRect={toolbarRect}
