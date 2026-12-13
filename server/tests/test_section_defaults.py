@@ -107,6 +107,24 @@ class SectionDefaultsTest(unittest.TestCase):
         self.assertEqual(Field.query.filter_by(subsection_id=subsection["id"]).count(),
                          len(subsection["fields"]) + 1)
 
+    def test_extra_skills_are_numbered_per_subsection(self):
+        created = self.client.post("/resumes", json={"title": "Skills", "sections": {"skills": True}})
+        section = created.json["containers"][0]["sections"][0]
+        subsection = section["subsections"][0]
+        endpoint = f'/fields/{subsection["id"]}'
+
+        for expected in ("Skill 6", "Skill 7"):
+            self.assertEqual(self.client.post(endpoint).json["label"], expected)
+
+        missing = Field.query.filter_by(subsection_id=subsection["id"], label="Skill 3").one()
+        db.session.delete(missing)
+        db.session.commit()
+        self.assertEqual(self.client.post(endpoint).json["label"], "Skill 8")
+        self.assertEqual(self.client.post(endpoint, json={"label": "Skill 3"}).json["label"], "Skill 3")
+
+        other = self.client.post(f'/subsections/{section["id"]}').json
+        self.assertEqual(self.client.post(f'/fields/{other["id"]}').json["label"], "Skill 6")
+
     def test_copy_preserves_subsections_and_fields_without_subsection_type(self):
         created = self.client.post("/resumes", json={
             "title": "Original", "sections": {"workHistory": True},

@@ -1,3 +1,5 @@
+import re
+
 from utils.authorization import check_resume_access
 from flask import Blueprint, request, jsonify, session
 from sqlalchemy import func
@@ -12,6 +14,7 @@ from utils.responses import generate_error, generate_success, print_successful_r
 
 field_bp = Blueprint("fields", __name__, url_prefix="/fields")
 
+# Append a field to the subsection, numbering extra skills after its highest Skill N (at least Skill 6).
 @field_bp.route('/<int:subsection_id>', methods=['POST'])
 def add_field_to_resume(subsection_id):
    print_pending_request('POST', f'/fields/{subsection_id}', 'to add a field to subsection of ID:', subsection_id)
@@ -49,6 +52,13 @@ def add_field_to_resume(subsection_id):
                "CONFLICT", "FIELD_LABEL_IN_USE",
                f"{label} already exists in this subsection. Save any pending deletion before adding it again."
             )
+      elif section_type == "skills":
+         highest = 5
+         for field in subsection.fields:
+            match = re.fullmatch(r"Skill ([0-9]+)", field.label)
+            if match:
+               highest = max(highest, int(match[1]))
+         label = f"Skill {highest + 1}"
 
       max_position = (
          db.session.query(func.max(Field.position))

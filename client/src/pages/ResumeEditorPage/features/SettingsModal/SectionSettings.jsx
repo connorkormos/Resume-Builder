@@ -232,6 +232,7 @@ const SectionSettings = ({ handleAddSubsection, definitions }) => {
               subsection={subsectionsById[subsectionId]}
               index={index}
               defaultLabels={(definitions?.[section.type] ?? definitions?.custom)?.fields}
+              sectionType={section.type}
               sectionTitle={section.title}
               gridColumnsInput={gridColumnsInput}
             />

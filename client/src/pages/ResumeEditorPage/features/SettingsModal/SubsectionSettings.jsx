@@ -18,7 +18,7 @@ const settingsSensors = [
   KeyboardSensor,
 ];
 
-export default function SubsectionSettings({ subsection, index, sectionTitle, defaultLabels, gridColumnsInput }) {
+export default function SubsectionSettings({ subsection, index, sectionTitle, sectionType, defaultLabels, gridColumnsInput }) {
   const dispatch = useDispatch();
   const [subsectionIsOpen, setSubsectionIsOpen] = useState(false);
   const { ref, handleRef } = useSortable({ id: subsection.id, index, sensors: settingsSensors });
@@ -120,11 +120,11 @@ export default function SubsectionSettings({ subsection, index, sectionTitle, de
               >
                 <option value="" disabled>+ Add Field</option>
                 {missingLabels.map(label => <option key={label}>{label}</option>)}
-                <option value="custom">Custom Field</option>
+                <option value="custom">{sectionType === "skills" ? "Add another skill" : "Custom Field"}</option>
               </select>
             ) : (
               <button type="button" className={styles.addButton} disabled={!missingLabels || isAddingField} onClick={() => handleAddField()}>
-                + Add Field
+                {sectionType === "skills" ? "+ Add another skill" : "+ Add Field"}
               </button>
             )}
           </div>
