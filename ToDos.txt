@@ -2,14 +2,21 @@
    WHERE I LEFT OFF
 !--------------------!
 
-EASE OF USE MISSING PIECES/IN NEED OF IMPROVEMENT:
+-JUST CONVERTED ALL NON DEFAULT FIELDS TO BE LABELED "Custom Field"
+   -Regardless of section type, which can be easily derived
+   -Skills section is the only exception, with incremented labels "Skill 1, Skill 2, etc"
+   -"Custom Field" is excluded from "fuzzy matching" in either direction
+   -NEED TO UPDATE THE FOLLOWING FIELD LABELS IN THE DATABASE:
+      -"[Section Type] Field" needs to be turned into "Custom Field"
+      -Many fields in Custom sections have unique field labels rather than "Custom Field"
+
+-Check on Profile Field Imports after recent section defaults revamp
+   -Likely need to create additional resume templates with new standards
 
 !-------------------!
    THINGS TO CHECK
 !-------------------!
 
--Check on Profile Field Imports after recent section defaults revamp
-   -Likely need to create additional resume templates with new standards
 
 -Check in on Lagginess of Side Margin Indicator Dragging
    -Felt slow on localhost after removing duplicate margin indicators

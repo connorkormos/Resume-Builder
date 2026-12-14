@@ -81,6 +81,7 @@ export function pairProfileSubsections(profileSections, resume) {
 }
 
 export function findProbableMatches(potentialMatches) {
+    const isCustomField = (field) => field.label.trim().toLowerCase() === 'custom field';
     const getLabelParts = (label) => label.toLowerCase()
         .replace(/[^\p{L}]+/gu, ' ')
         .split(' ')
@@ -89,10 +90,11 @@ export function findProbableMatches(potentialMatches) {
     const usedResumeFieldIds = new Set();
     for (const match of potentialMatches) {
         const profileFieldToMatch = match.profileField;
+        if (isCustomField(profileFieldToMatch)) continue;
         const profileFieldLabelParts = getLabelParts(profileFieldToMatch.label);
         const resumeFieldsToCheck = match.unmatchedResumeFields;
         for (const resumeField of resumeFieldsToCheck) {
-            if (usedResumeFieldIds.has(resumeField.id)) continue;
+            if (usedResumeFieldIds.has(resumeField.id) || isCustomField(resumeField)) continue;
             const resumeFieldLabelParts = getLabelParts(resumeField.label);
             // console.log('COMPARING:', profileFieldLabelParts, 'WITH:', resumeFieldLabelParts);
             const hasMatchingPart = profileFieldLabelParts.some((profilePart) =>

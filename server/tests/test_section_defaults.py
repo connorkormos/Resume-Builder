@@ -99,7 +99,7 @@ class SectionDefaultsTest(unittest.TestCase):
 
         generic = self.client.post(endpoint)
         self.assertEqual(generic.status_code, 201)
-        self.assertEqual(generic.json["label"], "employment Field")
+        self.assertEqual(generic.json["label"], "Custom Field")
 
         for payload in ({"label": "School"}, {"label": None}, ["Company"]):
             with self.subTest(payload=payload):

@@ -38,7 +38,7 @@ def add_field_to_resume(subsection_id):
          return generate_error("BAD_REQUEST", "INVALID_FIELD_REQUEST", "Expected a JSON object.")
 
       section_type = subsection.section.type
-      label = f'{section_type} Field'
+      label = "Custom Field"
       if "label" in form_data:
          label = form_data["label"]
          if label not in get_section_definition(section_type)["fields"]:

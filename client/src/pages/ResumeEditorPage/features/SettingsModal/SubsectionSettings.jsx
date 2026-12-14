@@ -27,7 +27,7 @@ export default function SubsectionSettings({ subsection, index, sectionTitle, se
 
   const fields = useSelector(state => state.resume.present.fields.byId);
   const usedLabels = new Set(subsection.fieldIds.map(id => fields[id]?.label));
-  const missingLabels = defaultLabels?.filter(label => !usedLabels.has(label));
+  const missingLabels = defaultLabels?.filter(label => label !== "Custom Field" && !usedLabels.has(label));
   const [isAddingField, setIsAddingField] = useState(false);
 
   const handleAddField = async (label) => {
