@@ -86,11 +86,13 @@ export function findProbableMatches(potentialMatches) {
         .split(' ')
         .filter(Boolean);
     const probableMatches = [];
+    const usedResumeFieldIds = new Set();
     for (const match of potentialMatches) {
         const profileFieldToMatch = match.profileField;
         const profileFieldLabelParts = getLabelParts(profileFieldToMatch.label);
         const resumeFieldsToCheck = match.unmatchedResumeFields;
         for (const resumeField of resumeFieldsToCheck) {
+            if (usedResumeFieldIds.has(resumeField.id)) continue;
             const resumeFieldLabelParts = getLabelParts(resumeField.label);
             // console.log('COMPARING:', profileFieldLabelParts, 'WITH:', resumeFieldLabelParts);
             const hasMatchingPart = profileFieldLabelParts.some((profilePart) =>
@@ -100,6 +102,8 @@ export function findProbableMatches(potentialMatches) {
             );
             if (hasMatchingPart) {
                 probableMatches.push({ profileField: profileFieldToMatch, resumeField });
+                usedResumeFieldIds.add(resumeField.id);
+                break;
             }
         }
     }
