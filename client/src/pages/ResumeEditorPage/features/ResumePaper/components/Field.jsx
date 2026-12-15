@@ -1,13 +1,23 @@
 import React, { useEffect, useState } from "react";
 
-import SlateField from "@/features/Slate/SlateField";
 import { useSelector } from "react-redux";
+
+import { PointerSensor, KeyboardSensor } from "@dnd-kit/dom";
 import { useSortable } from "@dnd-kit/react/sortable";
+
+import SlateField from "@/features/Slate/SlateField";
 import { MdDragIndicator } from "react-icons/md";
 
 import styles from "./Field.module.css";
 
 // import { getNodeString } from '@/helpers/getNodeString';
+const fieldSensors = [
+  PointerSensor.configure({
+    preventActivation: (event) =>
+      Boolean(event.target.closest('[data-slate-node="text"]')),
+  }),
+  KeyboardSensor,
+];
 
 const Field = ({ index, fieldId, layout, parentLayoutDict }) => {
   const reduxResume = useSelector((state) => state.resume.present);
@@ -120,7 +130,12 @@ const Field = ({ index, fieldId, layout, parentLayoutDict }) => {
     else if (!isFirstColumn && !isLastColumn) autoTextAlign = "center";
   }
 
-  const { ref, handleRef } = useSortable({ id: fieldId, index });
+  // const { ref, handleRef} = useSortable({ id: fieldId, index });
+  const { ref } = useSortable({
+    id: fieldId,
+    index,
+    sensors: fieldSensors,
+  });
 
   const fieldWrapperStyling = {};
 
@@ -141,18 +156,18 @@ const Field = ({ index, fieldId, layout, parentLayoutDict }) => {
       style={{
         ...fieldWrapperStyling,
         marginBottom: !isLastFieldInSubsection ? resumeGap.field || "0rem" : "0rem",
-      //   marginLeft: '-0.25rem',
+        //   marginLeft: '-0.25rem',
         outlineColor: isHovered ? "rgba(0, 0, 0, 0.5)" : "transparent",
         textAlign: autoTextAlign,
       }}
     >
       {isHovered && (
-        <MdDragIndicator
-          ref={handleRef}
-          type="button"
-          aria-label={`Drag ${field.label}`}
-          className={styles.fieldDragHandle}
-        />
+        <div className={styles.fieldDragHandleWrapper}>
+          <MdDragIndicator
+            aria-label={`Drag ${field.label}`}
+            className={styles.fieldDragHandle}
+          />
+        </div>
       )}
       <SlateField
         key={field.id}

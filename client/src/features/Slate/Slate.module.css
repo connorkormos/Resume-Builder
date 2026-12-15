@@ -1,8 +1,8 @@
 .slateFieldWrapper {
-  padding: 0 1rem;
-  margin: 0 -1rem;
+  /* padding: 0 1rem; */
+  /* margin: 0 -1rem; */
   /* overflow: hidden; */
-  cursor: pointer;
+  /* cursor: pointer; */
 }
 
 @media print {

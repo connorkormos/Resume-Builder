@@ -111,7 +111,7 @@ const Leaf = ({
 //   }
 
   return (
-    <span {...attributes} style={{ ...stylingObj, cursor: "auto" }}>
+    <span {...attributes} style={{ ...stylingObj }}>
       {styledChildren}
       {/* <span id='draggable' style={{position: 'absolute', height: '150%', width: '150%', top: '-25%', left: '-25%', cursor: 'all-scroll'}}></span> */}
     </span>

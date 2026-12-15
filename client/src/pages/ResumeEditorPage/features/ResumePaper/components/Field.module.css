@@ -3,18 +3,46 @@
   outline: 1px solid;
   border-radius: 2px;
   outline-offset: 1px;
-}
-
-.fieldDragHandle {
-  position: absolute;
-  width: auto;
-  height: auto;
-  top: 50%;
-  right: calc(100% + 2px);
-  transform: translateY(-50%);
   cursor: grab;
+  
+  ul, ol {
+    cursor: grab;
+    
+    li {
+      cursor: text;
+    }
+    
+    li::marker {
+      cursor: grab;
+    }
+  }
+
+  /* min-width: fit-content; */
+}
+.fieldDragHandleWrapper {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  width: 1.5rem;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  cursor: grab;
+  z-index: 1;
+  .fieldDragHandle {
+    width: 1rem;
+    height: 1rem;
+    /* margin-left: 50%; */
+  }
 }
 
+
+.slateFieldTextWrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
 .newRowDiv {
   flex-basis: 100%;
   width: 0;
