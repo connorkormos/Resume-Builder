@@ -249,21 +249,7 @@ const Section = ({ section, container, fragmentPage, index, presentation, resume
           handleAddSubsection={handleAddSubsection}
         />
       )}
-      {sectionBorder?.top && (
-        <SectionBorder sectionBorder={sectionBorder.top} borderSide="top" />
-      )}
-      {sectionBorder?.bottom && (
-        <SectionBorder
-          sectionBorder={sectionBorder.bottom}
-          borderSide="bottom"
-        />
-      )}
-      {sectionBorder?.left && (
-        <SectionBorder sectionBorder={sectionBorder.left} borderSide="left" />
-      )}
-      {sectionBorder?.right && (
-        <SectionBorder sectionBorder={sectionBorder.right} borderSide="right" />
-      )}
+      {sectionBorder && <SectionBorder sectionBorder={sectionBorder} />}
       {widthResizeProps && (
         <>
           {widthPreview && <>

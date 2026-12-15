@@ -60,15 +60,8 @@ export default function PreviewSection({
         </div>
         {!headingFirst && heading}
       </div>
-      {["top", "bottom", "left", "right"].map(
-        (side) =>
-          section.styling?.border?.[side] && (
-            <SectionBorder
-              key={side}
-              sectionBorder={section.styling.border[side]}
-              borderSide={side}
-            />
-          ),
+      {section.styling?.border && (
+        <SectionBorder sectionBorder={section.styling.border} />
       )}
     </div>
   );

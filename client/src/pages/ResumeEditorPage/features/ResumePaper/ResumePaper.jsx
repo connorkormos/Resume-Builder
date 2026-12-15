@@ -225,6 +225,7 @@ const ResumePaper = forwardRef(function ResumePaper(props, ref) {
             resolvedLayout.paginationGroups, id => visibleContainers.has(id),
           ) }}
           ref={editorRef}
+          data-resume-paper
           id="editorPage"
         >
           {resumeContainers}

@@ -23,15 +23,6 @@ export function exceedsPageBoundaries(page) {
     // warning for empty space is preferable to missing overflowing content.
     for (const rect of element.getClientRects()) {
       if (outside(rect)) return true;
-      // Section borders use outlines on zero-size elements; selection outlines
-      // on other elements are editor decoration and should not trigger warnings.
-      if (element.hasAttribute('data-section-border') && style.outlineStyle !== 'none') {
-        const extent = Math.max(0, (parseFloat(style.outlineWidth) || 0) + (parseFloat(style.outlineOffset) || 0));
-        const x = extent * bounds.width / page.offsetWidth;
-        const y = extent * bounds.height / page.offsetHeight;
-        if (outside({ left: rect.left - x, right: rect.right + x,
-          top: rect.top - y, bottom: rect.bottom + y })) return true;
-      }
     }
     // Text can overflow its element's box without changing that box's dimensions.
     for (const node of element.childNodes) {

@@ -11,7 +11,7 @@ export default function PreviewPaper({ resume }) {
   const presentation = resolveResumePresentation(resume);
   const normalizedResume = { ...resume, layout: presentation.resumeLayout };
   return (
-    <div ref={paperRef} style={presentation.pageStyle}>
+    <div ref={paperRef} data-resume-paper style={presentation.pageStyle}>
       {presentation.containerIds.map(id => (
         <PreviewContainer
           key={id}

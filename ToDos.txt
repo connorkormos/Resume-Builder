@@ -51,6 +51,7 @@ MEDIUM BUGS:
 
 -Global resume gap/padding does not automatically adjust when moving sections among containers
    -Ex:  Section gap applied to left/right padding on a section in a row should change to top/bottom padding when added to a column, but does not
+      -Or just remove the padding when switching containers to have a clean slate
 
 -Drag handle intersections/interferences are frequent
    -Sections can be hard to grab and drag, due to border resizing interferring/overlapping
@@ -69,8 +70,6 @@ SMALL BUGS:
 
 -Padding adjustments can shoot back to their original value
    -Example to recreate issue:  Increase padding enough to move section to next page.  Then drag it to decrease it.  When it moves back to the first page, it will revert to the value it was prior to starting the drag.
-
--Section Borders can overflow off page
 
 -Indenting bullets can only go to a second level
    -Should continue, at least 3 levels deep
