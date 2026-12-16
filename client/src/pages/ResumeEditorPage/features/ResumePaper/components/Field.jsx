@@ -24,6 +24,7 @@ const Field = ({ index, fieldId, layout, parentLayoutDict }) => {
   const field = reduxResume.fields.byId[fieldId];
   const resumeGap = reduxResume.layout.gap;
   const subsection = reduxResume.subsections.byId[field.subsectionId];
+  const canDrag = subsection.fieldIds.length > 1;
   const isLastFieldInSubsection =
     subsection.fieldIds.indexOf(fieldId) === subsection.fieldIds.length - 1;
   const activeLayout = layout || parentLayoutDict || {};
@@ -130,10 +131,10 @@ const Field = ({ index, fieldId, layout, parentLayoutDict }) => {
     else if (!isFirstColumn && !isLastColumn) autoTextAlign = "center";
   }
 
-  // const { ref, handleRef} = useSortable({ id: fieldId, index });
   const { ref } = useSortable({
     id: fieldId,
     index,
+    disabled: !canDrag,
     sensors: fieldSensors,
   });
 
@@ -148,7 +149,7 @@ const Field = ({ index, fieldId, layout, parentLayoutDict }) => {
 
   return (
     <div
-      className={`${styles.fieldWrapperDiv} resumeField`}
+      className={`${styles.fieldWrapperDiv} resumeField${canDrag ? ` ${styles.draggable}` : ""}`}
       data-field-id={fieldId}
       ref={ref}
       onMouseEnter={() => setIsHovered(true)}
@@ -161,7 +162,7 @@ const Field = ({ index, fieldId, layout, parentLayoutDict }) => {
         textAlign: autoTextAlign,
       }}
     >
-      {isHovered && (
+      {canDrag && isHovered && (
         <div className={styles.fieldDragHandleWrapper}>
           <MdDragIndicator
             aria-label={`Drag ${field.label}`}

@@ -21,7 +21,7 @@
 
   .subsectionDragHandle {
     height: 2rem;
-    max-height: 100%;
+    /* max-height: 100%; */
     width: 2rem;
   }
 }

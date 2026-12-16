@@ -47,6 +47,10 @@ const sectionSensors = [sectionPointerSensor, KeyboardSensor];
 const Section = ({ section, container, fragmentPage, index, presentation, resumePageNumber, paperRef, toolbarRect, widthResizeProps, widthPreview }) => {
 
   const dispatch = useDispatch();
+  const canDrag = useSelector(
+    ({ resume: { present } }) =>
+      present.sections.allIds.length > 1 || present.containers.allIds.length > 1,
+  );
 
   const { ref } = useSortable({
     id: `section:${fragmentPage}:${section.id}`,
@@ -56,6 +60,7 @@ const Section = ({ section, container, fragmentPage, index, presentation, resume
     group: `container:${resumePageNumber}:${container.id}`,
     data: { containerId: container.id, sectionId: section.id, pageNumber: resumePageNumber, fragmentPage },
     sensors: sectionSensors,
+    disabled: !canDrag,
   });
 
   const activeSectionIds = useSelector(
@@ -169,7 +174,7 @@ const Section = ({ section, container, fragmentPage, index, presentation, resume
         ...presentation.style,
         ...(continuesOnLaterPage ? { paddingBottom: 0 } : {}),
         outlineColor: section.styling?.color,
-        cursor: "all-scroll",
+        cursor: canDrag ? "all-scroll" : "auto",
         height: sectionHeight,
       }}
       onClick={(e) => handleSetActiveSection(e)}

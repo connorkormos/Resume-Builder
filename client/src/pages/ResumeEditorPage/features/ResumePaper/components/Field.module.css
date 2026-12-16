@@ -3,6 +3,10 @@
   outline: 1px solid;
   border-radius: 2px;
   outline-offset: 1px;
+  cursor: auto;
+}
+
+.draggable {
   cursor: grab;
   
   ul, ol {
@@ -17,7 +21,6 @@
     }
   }
 
-  /* min-width: fit-content; */
 }
 .fieldDragHandleWrapper {
   position: absolute;
