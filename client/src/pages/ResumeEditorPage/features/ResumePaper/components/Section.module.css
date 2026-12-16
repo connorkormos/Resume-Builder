@@ -85,8 +85,8 @@
 
 .sectionContainerDiv:hover,
 .activeSectionContainer {
-  outline: 1px solid;
-  outline-offset: -2px;
+  outline: 3px solid;
+  outline-offset: -4px;
   border-radius: 2.5px;
 }
 

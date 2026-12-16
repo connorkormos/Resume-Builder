@@ -158,7 +158,6 @@ const Field = ({ index, fieldId, layout, parentLayoutDict }) => {
         ...fieldWrapperStyling,
         marginBottom: !isLastFieldInSubsection ? resumeGap.field || "0rem" : "0rem",
         //   marginLeft: '-0.25rem',
-        outlineColor: isHovered ? "rgba(0, 0, 0, 0.5)" : "transparent",
         textAlign: autoTextAlign,
       }}
     >

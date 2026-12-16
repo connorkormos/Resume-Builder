@@ -3,6 +3,30 @@
   box-sizing: border-box;
 }
 
+@media screen {
+  /* .subsectionWrapperDiv {
+    border-radius: 3px;
+    transition: box-shadow 75ms ease;
+  } */
+
+  .subsectionWrapperDiv::before {
+    content: "";
+    position: absolute;
+    inset: -10px;
+    border-radius: 3px;
+    pointer-events: none;
+    transition: box-shadow 75ms ease;
+    z-index: 1;
+  }
+
+  .subsectionWrapperDiv:hover::before {
+    --subsection-hover-tint: rgb(0 0 0 / 7.5%);
+    --inner-subsection-shadow: 0 0 4px 4px var(--subsection-hover-tint);
+    --outer-subsection-shadow: 0 0 8px 4px var(--subsection-hover-tint);
+    box-shadow: var(--outer-subsection-shadow), inset var(--inner-subsection-shadow);
+  }
+}
+
 .subsectionDragHandleWrapper {
   position: absolute;
   top: 50%;

@@ -173,7 +173,7 @@ const Section = ({ section, container, fragmentPage, index, presentation, resume
       style={{
         ...presentation.style,
         ...(continuesOnLaterPage ? { paddingBottom: 0 } : {}),
-        outlineColor: section.styling?.color,
+        outlineColor: `rgb(from ${section.styling?.color || "currentColor"} r g b / 25%)`,
         cursor: canDrag ? "all-scroll" : "auto",
         height: sectionHeight,
       }}
