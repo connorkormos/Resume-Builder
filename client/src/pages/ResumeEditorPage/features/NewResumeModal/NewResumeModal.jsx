@@ -66,9 +66,6 @@ const NewResumeModal = () => {
       alert("Please enter a title for your resume.");
       return;
     }
-    if (!confirm("Are you sure you want to create a new resume?")) {
-      return;
-    }
     console.log("Creating resume with info:", resumeInfo);
 
     const normalizedResumeData = await addResumeToApi(resumeInfo);

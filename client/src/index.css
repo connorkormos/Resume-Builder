@@ -32,6 +32,7 @@
     'Brush Script MT', 'Brush Script MT (cursive)';
   --color-main: rgba(255, 255, 255, 1);
   --color-main-white: rgba(255, 255, 255, 1);
+  --color-main-gray: rgba(255, 255, 255, 0.5);
 
   --font-size-main: var(--font-size-navbar);
   --padding-x-main: clamp(1rem, 15vw, 25rem);

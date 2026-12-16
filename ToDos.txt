@@ -132,25 +132,23 @@ MEDIUM FEATURES:
       -Keep option to make info remain public?
       -Have a field by field custom option, so users can choose exactly what to keep private versus make public?
 
+-Automatically add fields to resume templates when template does not have enough fields for a subsection
+   -Ex: Template has only 4 skills fields, but user has 5.  It should automatically add the 5th one.
+      -Need to ensure styling remains the same though
+   -Same for subsections?
+      -Definitely need to maintain styling too, plus handle additional field insertions.
+
 
 
 SMALL FEATURES:
 
 -Remove "Are you sure you want to create this resume" after creating the resume
 
--Make The "Resume Saved" indicator a temporary pop up on the page rather than a window alert
-
 -Borders Customization
    -Moving them in/out/left/right/up/down/etc
 
 -Allow "Apply To All" tag for Subsection Grid Settings, so changes to one subsection's layout can be mimicked automatically to others in the section
    -Will likely need to have a check for when new subsections are created afterwards
-
--Automatically add fields to resume templates when template does not have enough fields for a subsection
-   -Ex: Template has only 4 skills fields, but user has 5.  It should automatically add the 5th one.
-      -Need to ensure styling remains the same though
-   -Same for subsections?
-      -Definitely need to maintain styling too, plus handle additional field insertions.
 
 TINY FEATURES:
 

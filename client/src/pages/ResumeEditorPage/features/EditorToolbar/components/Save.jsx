@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useSelector } from "react-redux";
 import { saveResumeToApi } from "@/services/resumeServices";
 
@@ -8,22 +10,36 @@ import styles from "../Toolbar.module.css";
 export default function Save({ isMobile }) {
   const resume = useSelector((state) => state.resume.present);
 
-  const saveResume = async () => {
+  const [notice, setNotice] = useState(null);
+
+  const saveResume = async (event) => {
+    const toolbar = event.currentTarget.closest(`.${styles.toolbarContainer}`);
     const resumeIsSaved = await saveResumeToApi(resume);
     if (!resumeIsSaved) return;
 
-    alert("Resume saved successfully!");
+    setNotice(previous => ({ toolbar, key: (previous?.key ?? 0) + 1 }));
   };
 
   return (
-    <button
-      data-toolbar-label="Save Resume"
-      className={`buttonMain ${styles.saveCopyButton}`}
-      onClick={saveResume}
-    >
-      {/* {isMobile ?  */}
-      <PiFloppyDiskFill style={{scale: 1.2}} />
-      {/* : 'Save'} */}
-    </button>
+    <>
+      <button
+        data-toolbar-label="Save Resume"
+        className={`buttonMain ${styles.saveCopyButton}`}
+        onClick={saveResume}
+      >
+        <PiFloppyDiskFill style={{ scale: 1.2 }} />
+      </button>
+      {notice && createPortal(
+        <div
+          role="status"
+          className={styles.saveNotice}
+          onAnimationEnd={() => setNotice(null)}
+        >
+          Resume Saved Successfully!
+        </div>,
+        notice.toolbar,
+        notice.key,
+      )}
+    </>
   );
 }
