@@ -10,36 +10,35 @@ const Leaf = ({
   attributes,
   children,
   leaf,
-  resumeStyling,
+  isProfileField = false,
+  resumeStyling = {},
   containerStyling = {},
   sectionStyling = {},
   subsectionStyling = {},
   fieldStyling = {},
 }) => {
-  const fontSize = getCascadedFontSize({
-    resumeStyling,
-    containerStyling,
-    sectionStyling,
-    subsectionStyling,
-    fieldStyling,
-    leafStyling: leaf,
-  });
-  const lineHeight = getCascadedLineHeight({
-    resumeStyling,
-    containerStyling,
-    sectionStyling,
-    subsectionStyling,
-    fieldStyling,
-    leafStyling: leaf,
-  });
 
   const stylingObj = {
     //  display: "inline-block",
-    fontSize: `${fontSize}px`,
-    lineHeight,
+    // fontSize: `${fontSize}px`,
+    // lineHeight,
     color: leaf.color,
     backgroundColor: leaf.highlightColor,
   };
+
+  if (!isProfileField) {
+    const stylingContext = {
+      resumeStyling,
+      containerStyling,
+      sectionStyling,
+      subsectionStyling,
+      fieldStyling,
+      leafStyling: leaf,
+    };
+
+    stylingObj.fontSize = `${getCascadedFontSize(stylingContext)}px`;
+    stylingObj.lineHeight = getCascadedLineHeight(stylingContext);
+  }
 
   let styledChildren = children;
 
@@ -84,31 +83,31 @@ const Leaf = ({
     );
   }
 
-//   ! Previous Icon Insertion/Rendering Behavior
-//   if (leaf.icon) {
-//     const Icon = getFaIcon(leaf.icon);
+  //   ! Previous Icon Insertion/Rendering Behavior
+  //   if (leaf.icon) {
+  //     const Icon = getFaIcon(leaf.icon);
 
-//     if (!Icon) {
-//       return (
-//         <span {...attributes} style={stylingObj}>
-//           {styledChildren}
-//         </span>
-//       );
-//     }
+  //     if (!Icon) {
+  //       return (
+  //         <span {...attributes} style={stylingObj}>
+  //           {styledChildren}
+  //         </span>
+  //       );
+  //     }
 
-//     return (
-//       <span
-//         {...attributes}
-//         style={{ ...stylingObj, display: "inline-flex", alignItems: "center" }}
-//       >
-//         <Icon style={{ fontSize: "1em", marginRight: "0.5em" }} />
-//         {/* {React.createElement(Icon, {
-//           style: { fontSize: '1em', marginRight: '0.5em' },
-//         })} */}
-//         {styledChildren}
-//       </span>
-//     );
-//   }
+  //     return (
+  //       <span
+  //         {...attributes}
+  //         style={{ ...stylingObj, display: "inline-flex", alignItems: "center" }}
+  //       >
+  //         <Icon style={{ fontSize: "1em", marginRight: "0.5em" }} />
+  //         {/* {React.createElement(Icon, {
+  //           style: { fontSize: '1em', marginRight: '0.5em' },
+  //         })} */}
+  //         {styledChildren}
+  //       </span>
+  //     );
+  //   }
 
   return (
     <span {...attributes} style={{ ...stylingObj }}>

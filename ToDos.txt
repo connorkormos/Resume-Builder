@@ -71,8 +71,10 @@ SMALL BUGS:
 -Padding adjustments can shoot back to their original value
    -Example to recreate issue:  Increase padding enough to move section to next page.  Then drag it to decrease it.  When it moves back to the first page, it will revert to the value it was prior to starting the drag.
 
--Indenting bullets can only go to a second level
-   -Should continue, at least 3 levels deep
+-Indenting bullets can only go one level deeper than the prior line
+   -First list item is limited to level 1, second list item level 2, third list item level three, etc
+   -3rd level onwards share the same black square bullet icon though
+      -Should be customizable
 
 -Settings modal doesn't show over second resume paper
 
@@ -111,21 +113,12 @@ MEDIUM FEATURES:
    -Would be nice to have a drag feature for these too, or maybe margin indicator.
       -Need to be careful not to make it too crowded though
 
--Column Setup/Organization
-   -Need to add a way to have multiple columns on page, but also allowing particular sections to span multiple columns
-
 -Improved Keyboard Shortcuts
    -Ease of life, the more intuitive the better
    -Also App-Specific Hotkeys like ctrl + enter while in a field automatically adding a new field to that subsection
 
 -Font Family
    -Allowing different font families to be applied to different sections, subsections, fields, and slate leaves
-
--Allow addition of new subsections and fields through settings modal
-   -And deletion
-
--Allow drag and drop reorganization of fields in settings modal
-   -And for subsections?
 
 -Add option to hide personal info via random placeholders for resumes when making them public, once public resumes are implemented
    -Things like phone number, name, address, email, website, companies, etc
@@ -141,8 +134,6 @@ MEDIUM FEATURES:
 
 
 SMALL FEATURES:
-
--Remove "Are you sure you want to create this resume" after creating the resume
 
 -Borders Customization
    -Moving them in/out/left/right/up/down/etc

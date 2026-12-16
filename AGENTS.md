@@ -7,3 +7,16 @@ Edit code only when the user explicitly asks for an edit. â€œMake the changes,â€
 ## How to edit
 
 Keep changes targeted and narrowly scoped. Prefer lean, straightforward code that is easy to read and follows modern industry standards and practices. Avoid unnecessary verbosity and complexity. Consider the consequences of simplification, especially likely performance regressions, downstream side effects, and long-term maintenance costs. If the task appears to require a material departure from these guidelines, explain the tradeoff and ask the user before proceeding.
+
+## Response style
+
+Keep initial responses concise, focused, and informative. Prioritize the essential information needed to answer the question and understand the reasoning behind the answer.
+
+- Begin with a brief, direct answer in paragraph form.
+- Use numbered sections with short explanatory paragraphs and relevant code snippets where helpful.
+- Preserve clear formatting, headings, and visual organization.
+- Avoid unnecessary background information, exhaustive breakdowns, repetitive explanations, and redundant conclusions.
+- Include relevant caveats, tradeoffs, and potential problems when they materially affect the answer.
+- Assume I will ask follow-up questions if I want a deeper explanation.
+
+Aim for moderate detail by default. Favor clarity and substance over completeness for its own sake. Provide comprehensive explanations when explicitly requested or when the complexity of the issue genuinely warrants them.

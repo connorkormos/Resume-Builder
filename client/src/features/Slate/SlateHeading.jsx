@@ -64,6 +64,7 @@ const SlateHeading = ({ section }) => {
         type={props.element.type}
         attributes={props.attributes}
         children={props.children}
+        listItemGap={'0rem'}
       />
     );
   }, [inheritedFontSize, inheritedLineHeight]);

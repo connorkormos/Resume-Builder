@@ -5,6 +5,7 @@ import { MdExpandMore, MdExpandLess } from "react-icons/md";
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 import ProfileField from './ProfileField';
+import ProfileSlateField from './ProfileSlateField';
 
 import styles from '../Profile.module.css';
 
@@ -34,6 +35,7 @@ export default function ProfileSection({ section, fieldChanges = {}, onFieldChan
                 </button>
             </div>
             {openSections.includes(section.id) && (section.subsections ?? []).map((subsection, index) => {
+                // return <ProfileSlateField key={subsection.id} />
                 return (
                     <div key={subsection.id} className={styles.profileSubsectionWrapper}>
                         <div className={styles.profileSubsectionHeader}>
@@ -43,13 +45,14 @@ export default function ProfileSection({ section, fieldChanges = {}, onFieldChan
                             </button> */}
                         </div>
                         {(subsection.fields ?? []).map((field) => (
-                                <ProfileField 
-                                    key={field.id}
-                                    field={field}
-                                    fieldChanges={fieldChanges}
-                                    onFieldChange={onFieldChange}
-                                    onFieldLinkChange={onFieldLinkChange}
-                                />
+                            <ProfileSlateField key={field.id} field={field} />
+                                // <ProfileField 
+                                //     key={field.id}
+                                //     field={field}
+                                //     fieldChanges={fieldChanges}
+                                //     onFieldChange={onFieldChange}
+                                //     onFieldLinkChange={onFieldLinkChange}
+                                // />
                         ))}
                         {/* Render subsection content here */}
                         <>

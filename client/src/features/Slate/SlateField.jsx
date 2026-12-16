@@ -16,21 +16,21 @@ import {
 import styles from "./Slate.module.css";
 
 const getMinWidth = ({
-   text,
-   fontSize = '16px',
-   fontWeight = '400',
-   fontFamily = 'Arial',
+  text,
+  fontSize = '16px',
+  fontWeight = '400',
+  fontFamily = 'Arial',
 }) => {
-   const canvas = document.createElement('canvas');
-   const context = canvas.getContext('2d');
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('2d');
 
-   context.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+  context.font = `${fontWeight} ${fontSize} ${fontFamily}`;
 
-   return context.measureText(text).width;
+  return context.measureText(text).width;
 }
 
 const SlateField = ({ field }) => {
-  
+
   const fieldPlainText = getNodeString(field);
   const fieldMinWidth = !fieldPlainText ? getMinWidth(field.label) : "auto";
 
@@ -92,13 +92,19 @@ const SlateField = ({ field }) => {
     ],
   );
 
+  const isLastFieldInSubsection = field.id === subsection?.fieldIds?.at(-1);
+  const listItemGap = isLastFieldInSubsection
+    ? '0rem'
+    : reduxResume.layout.gap.field || '0rem';
+
   const renderElement = useCallback(
     (props) => {
       return (
         <RenderElement
           inheritedFontSize={inheritedFontSize}
           inheritedLineHeight={inheritedLineHeight}
-          field={field}
+          // field={field}
+          listItemGap={listItemGap}
           element={props.element}
           type={props.element.type}
           attributes={props.attributes}
@@ -106,7 +112,7 @@ const SlateField = ({ field }) => {
         />
       );
     },
-    [inheritedFontSize, inheritedLineHeight, field],
+    [inheritedFontSize, inheritedLineHeight, listItemGap],
   );
 
   if (!field.value) return null;
@@ -114,12 +120,12 @@ const SlateField = ({ field }) => {
   return (
     <div
       className={styles.slateFieldWrapper}
-      // style={{
-      //   padding: "0 1rem",
-      //   margin: "0 -1rem",
-      //   cursor: "pointer",
-      //   //   display: 'inline-block',
-      // }}
+    // style={{
+    //   padding: "0 1rem",
+    //   margin: "0 -1rem",
+    //   cursor: "pointer",
+    //   //   display: 'inline-block',
+    // }}
     >
       <Slate
         editor={editor}
