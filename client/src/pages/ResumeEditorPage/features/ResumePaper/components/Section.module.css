@@ -12,7 +12,7 @@
 }
 
 .sectionWidthHandle {
-  z-index: 10;
+  z-index: 1;
 }
 
 .sectionResizeHandle {
@@ -101,11 +101,13 @@
   font-size: 1.5rem;
   line-height: 1;
   padding-top: 0.25rem;
-  padding-right: 0.25rem;
+  /* padding-right: 0.25rem; */
   width: fit-content;
   opacity: 0;
   top: 0;
   right: 0;
+  /* top: 0; */
+  /* right: 0; */
   background: none;
   border: none;
   cursor: pointer;

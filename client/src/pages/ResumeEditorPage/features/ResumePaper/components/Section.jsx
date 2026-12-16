@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 
 import { addSubsectionToApi } from "@/services/resumeServices.js";
@@ -72,6 +72,16 @@ const Section = ({ section, container, fragmentPage, index, presentation, resume
     );
   });
 
+  const [hoveredSubsectionId, setHoveredSubsectionId] = useState(null);
+  const settingsIconRef = useRef(null);
+
+  // Keep onLeave stable so memoized subsections can skip unrelated hover updates.
+  const handleSubsectionLeave = useCallback(({ relatedTarget }) => {
+    // Keep the handle visible over this section's settings icon. Its own mouseleave clears the hover.
+    if (relatedTarget instanceof Node && settingsIconRef.current?.contains(relatedTarget)) return;
+    setHoveredSubsectionId(null);
+  }, []);
+
   const renderedSubsections = section.subsectionIds?.map((subId) => {
     const subsection = reduxSubsectionsById[subId];
     if (!subsection) {
@@ -89,7 +99,16 @@ const Section = ({ section, container, fragmentPage, index, presentation, resume
     }
     if (!subsectionHasContentOnCurrentResumePage) return null;
 
-    return <Subsection key={subsection.id} subsection={subsection} resumePageNumber={fragmentPage} />;
+    return (
+      <Subsection
+        key={subsection.id}
+        subsection={subsection}
+        resumePageNumber={fragmentPage}
+        isHovered={hoveredSubsectionId === subsection.id}
+        onHover={setHoveredSubsectionId}
+        onLeave={handleSubsectionLeave}
+      />
+    );
   });
 
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);
@@ -160,7 +179,11 @@ const Section = ({ section, container, fragmentPage, index, presentation, resume
             className={styles.sectionSettingsButtonIcon}
             onClick={handleSettingsIconClick}
           > */}
-        <div className={styles.sectionSettingsIconWrapper}>
+        <div
+          ref={settingsIconRef}
+          className={styles.sectionSettingsIconWrapper}
+          onMouseLeave={() => setHoveredSubsectionId(null)}
+        >
           <MdSettings
             className={styles.sectionSettingsIcon}
             onClick={handleSettingsIconClick}

@@ -13,8 +13,9 @@ import Section from "./Section.jsx";
 import AddSectionModal from "./AddSectionModal.jsx";
 import SettingsModal from "../../SettingsModal/SettingsModal.jsx";
 
-import styles from "./Container.module.css";
 import paperStyles from "../ResumePaper.module.css";
+
+import styles from "./Container.module.css";
 
 const EmptyContainerSettings = ({ containerId, paperRef, toolbarRect }) => {
   const [isSettingsModalOpen, setIsSettingsModalOpen] = useState(false);

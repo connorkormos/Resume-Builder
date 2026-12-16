@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { DragDropProvider } from "@dnd-kit/react";
+import { DragDropProvider, KeyboardSensor, PointerSensor } from "@dnd-kit/react";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { MdDragIndicator } from "react-icons/md";
 
@@ -10,7 +10,15 @@ import Field from "./Field";
 
 import styles from "./Subsection.module.css";
 
-export default function Subsection({ subsection, resumePageNumber }) {
+const subsectionSensors = [
+  PointerSensor.configure({
+    // Fields and their handles manage their own drag gestures.
+    preventActivation: (event) => Boolean(event.target.closest("[data-field-id]")),
+  }),
+  KeyboardSensor,
+];
+
+function Subsection({ subsection, resumePageNumber, isHovered, onHover, onLeave }) {
   const dispatch = useDispatch();
 
   const reduxResume = useSelector((state) => state.resume.present);
@@ -52,12 +60,13 @@ export default function Subsection({ subsection, resumePageNumber }) {
     };
   }
 
-  const { ref, handleRef } = useSortable({
+  const canDrag = section.subsectionIds.length > 1;
+  const { ref } = useSortable({
     id: subsection.id,
     index: subsection.position,
+    disabled: !canDrag,
+    sensors: subsectionSensors,
   });
-
-  const [isHovered, setIsHovered] = useState(false);
 
   return (
     <div
@@ -65,17 +74,17 @@ export default function Subsection({ subsection, resumePageNumber }) {
       data-subsection-id={subsection.id}
       style={{
         ...parentLayoutDict,
+        cursor: canDrag ? "grab" : undefined,
         marginBottom: isLastSubsection ? "0rem" : resumeGap?.subsection || "0rem",
       }}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
+      onMouseEnter={canDrag ? () => onHover(subsection.id) : undefined}
+      onMouseLeave={canDrag ? onLeave : undefined}
       ref={ref}
     >
-      {isHovered && section.subsectionIds.length > 1 && (
-        <MdDragIndicator
-          ref={handleRef}
-          className={styles.subsectionDragHandle}
-        />
+      {canDrag && isHovered && (
+        <div className={styles.subsectionDragHandleWrapper}>
+          <MdDragIndicator className={styles.subsectionDragHandle} />
+        </div>
       )}
       <DragDropProvider
         onDragEnd={(event) => {
@@ -125,4 +134,6 @@ export default function Subsection({ subsection, resumePageNumber }) {
       </DragDropProvider>
     </div>
   );
-};
+}
+
+export default React.memo(Subsection);
