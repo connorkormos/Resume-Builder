@@ -3,41 +3,26 @@
 from flask import session
 from werkzeug.exceptions import BadRequest, Forbidden, NotFound, Unauthorized
 
-from models import Profile_Field, Profile_Section, Profile_Subsection, db
+from models import Profile_Field, Profile_Section, Profile_Subsection
 
 
-def update_profile_field(field_id, form_data):
-    user_id = session.get("user_id")
-    if not user_id:
-        raise Unauthorized(description="User not logged in.")
-
-    field = db.session.get(Profile_Field, field_id)
-    if field is None:
-        raise NotFound(description="Profile field not found.")
-
-    profile = field.profile_subsection.profile_section.profile
-    if profile.user_id != user_id:
-        raise Forbidden(description="Only the owner can modify this profile field.")
-
-    if not isinstance(form_data, dict):
-        raise BadRequest(description="Form data must be a JSON object.")
-
-    if "value" not in form_data:
-        raise BadRequest(description="Field value is required.")
-
-    if not isinstance(form_data["value"], str):
-        raise BadRequest(description="Field value must be a string.")
-    if "link" in form_data and form_data["link"] is not None and not isinstance(form_data["link"], str):
-        raise BadRequest(description="Field link must be a string or null.")
-
-    field.value = form_data["value"]
-    if "link" in form_data:
-        field.link = form_data["link"]
-    return field
+def validate_profile_field_value(value):
+    """Accept empty fields or Slate blocks with text leaves."""
+    if not isinstance(value, list):
+        raise BadRequest(description="Each field value must be an array.")
+    for block in value:
+        if not isinstance(block, dict) or not isinstance(block.get("type"), str):
+            raise BadRequest(description="Each field block must have a string type.")
+        children = block.get("children")
+        if not isinstance(children, list) or not children:
+            raise BadRequest(description="Each field block must have a non-empty children array.")
+        for leaf in children:
+            if not isinstance(leaf, dict) or not isinstance(leaf.get("text"), str):
+                raise BadRequest(description="Each text node must contain a string.")
 
 
 def update_profile_fields(profile, form_data):
-    """Validate a complete batch before changing values and links; the caller commits."""
+    """Validate a complete batch before applying changes. The caller commits."""
     user_id = session.get("user_id")
     if not user_id:
         raise Unauthorized(description="User not logged in.")
@@ -62,13 +47,9 @@ def update_profile_fields(profile, form_data):
             raise BadRequest(description="Each field id must be a positive integer.")
         if field_id in changes:
             raise BadRequest(description="Each field id may appear only once.")
-        if not isinstance(field_data.get("value"), str):
-            raise BadRequest(description="Each field value must be a string.")
-        if "link" in field_data and field_data["link"] is not None and not isinstance(field_data["link"], str):
-            raise BadRequest(description="Each field link must be a string or null.")
-        changes[field_id] = {"value": field_data["value"]}
-        if "link" in field_data:
-            changes[field_id]["link"] = field_data["link"]
+        value = field_data.get("value")
+        validate_profile_field_value(value)
+        changes[field_id] = value
 
     fields = (
         Profile_Field.query
@@ -81,10 +62,8 @@ def update_profile_fields(profile, form_data):
         raise NotFound(description="One or more fields were not found in this profile.")
 
     fields_by_id = {field.id: field for field in fields}
-    for field_id, field_data in changes.items():
-        fields_by_id[field_id].value = field_data["value"]
-        if "link" in field_data:
-            fields_by_id[field_id].link = field_data["link"]
+    for field_id, value in changes.items():
+        fields_by_id[field_id].value = value
     if "title" in form_data:
         profile.title = form_data["title"]
     return [fields_by_id[field_id] for field_id in changes]

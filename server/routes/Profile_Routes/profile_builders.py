@@ -1,4 +1,4 @@
-"""Build profile sections, subsections, and plain-text fields without committing."""
+"""Build profile sections, subsections, and fields without committing."""
 
 from lib.defaults import SECTION_DEFINITIONS
 from models import Profile, Profile_Field, Profile_Section, Profile_Subsection, db
@@ -56,14 +56,13 @@ def add_profile_subsection(section):
     return subsection
 
 
-def add_profile_field(subsection, label, value="", position=None):
-    """Create a plain-text field, appending it unless a position is provided."""
+def add_profile_field(subsection, label, position=None):
+    """Create an empty field, appending it unless a position is provided."""
     if position is None:
         position = max((field.position for field in subsection.fields), default=-1) + 1
     field = Profile_Field(
         profile_subsection=subsection,
         label=label,
-        value=value,
         position=position,
     )
     db.session.add(field)

@@ -64,7 +64,7 @@ class ProfileBuildersTest(unittest.TestCase):
                 self.assertEqual([field["position"] for field in fields], list(range(len(fields))))
                 for field in fields:
                     self.assertEqual(field["profileSubsectionId"], subsection["id"])
-                    self.assertEqual(field["value"], "")
+                    self.assertEqual(field["value"], [])
                     self.assertIsNotNone(db.session.get(Profile_Field, field["id"]))
                 db.session.expire_all()
                 stored = db.session.get(Profile_Section, section["id"])
@@ -73,13 +73,13 @@ class ProfileBuildersTest(unittest.TestCase):
     def test_builders_support_more_subsections_and_fields(self):
         section = add_profile_section(self.profile, "header")
         subsection = add_profile_subsection(section)
-        field = add_profile_field(subsection, "Extra", value="Example")
+        field = add_profile_field(subsection, "Extra")
         db.session.commit()
         db.session.expire_all()
         self.assertEqual([item.position for item in section.subsections], [0, 1])
-        self.assertEqual([item.label for item in subsection.fields], ["Name", "Title", "Extra"])
+        self.assertEqual([item.label for item in subsection.fields], [*SECTION_DEFINITIONS["header"]["fields"], "Extra"])
         self.assertEqual(field.position, 2)
-        self.assertEqual(field.value, "Example")
+        self.assertEqual(field.value, [])
 
     def test_new_section_appends_after_existing_position_gaps(self):
         section = add_profile_section(self.profile, "header")
@@ -102,9 +102,10 @@ class ProfileBuildersTest(unittest.TestCase):
             )
 
     def test_subsection_route_appends_empty_definition_fields_and_preserves_existing_values(self):
-        section = add_profile_section(self.profile, "workHistory")
+        section = add_profile_section(self.profile, "employment")
         section.subsections[0].position = 3
-        section.subsections[0].fields[0].value = "Existing job"
+        existing = [{"type": "paragraph", "children": [{"text": "Existing job"}]}]
+        section.subsections[0].fields[0].value = existing
         db.session.commit()
         for expected_position in [4, 5]:
             response = self.client.post(f"/profiles/sections/{section.id}/subsections")
@@ -112,13 +113,13 @@ class ProfileBuildersTest(unittest.TestCase):
             data = response.json
             self.assertEqual(data["profileSectionId"], section.id)
             self.assertEqual(data["position"], expected_position)
-            self.assertEqual([field["label"] for field in data["fields"]], SECTION_DEFINITIONS["workHistory"]["fields"])
+            self.assertEqual([field["label"] for field in data["fields"]], SECTION_DEFINITIONS["employment"]["fields"])
             self.assertEqual([field["position"] for field in data["fields"]], list(range(len(data["fields"]))))
-            self.assertTrue(all(field["value"] == "" for field in data["fields"]))
+            self.assertTrue(all(field["value"] == [] for field in data["fields"]))
             self.assertTrue(all(field["profileSubsectionId"] == data["id"] for field in data["fields"]))
             db.session.expire_all()
             self.assertEqual(db.session.get(Profile_Subsection, data["id"]).to_dict(include_fields=True), data)
-            self.assertEqual(section.subsections[0].fields[0].value, "Existing job")
+            self.assertEqual(section.subsections[0].fields[0].value, existing)
 
     def test_subsection_route_requires_owner_and_existing_section(self):
         section = add_profile_section(self.profile, "header")

@@ -35,7 +35,10 @@ class ProfileCopyTest(unittest.TestCase):
                 for field_position, label in enumerate(("Name", "Description")):
                     Profile_Field(
                         profile_subsection=subsection, label=label,
-                        value=f"{section_type}-{subsection_position}-{label}",
+                        value=[{
+                            "type": "paragraph",
+                            "children": [{"text": f"{section_type}-{subsection_position}-{label}"}],
+                        }],
                         position=field_position,
                     )
         db.session.add(source)

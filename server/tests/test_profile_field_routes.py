@@ -16,6 +16,10 @@ from models import Profile, Profile_Field, User
 from routes.Profile_Routes.profile_builders import add_profile_section
 
 
+def document(*paragraphs):
+    return [{"type": "paragraph", "children": [{"text": text}]} for text in paragraphs]
+
+
 class ProfileFieldRoutesTest(unittest.TestCase):
     def setUp(self):
         app.config.update(TESTING=True)
@@ -31,7 +35,7 @@ class ProfileFieldRoutesTest(unittest.TestCase):
             section = add_profile_section(profile, "header")
             self.fields.extend(section.subsections[0].fields)
         for field in self.fields:
-            field.value = "Original"
+            field.value = document("Original")
         db.session.commit()
         self.original = [field.to_dict() for field in self.fields]
         self.profile_id = profiles[0].id
@@ -58,12 +62,13 @@ class ProfileFieldRoutesTest(unittest.TestCase):
 
     def test_saves_multiple_values_in_request_order_without_changing_metadata(self):
         changes = [
-            {"id": self.fields[1].id, "value": "", "label": "Ignored"},
-            {"id": self.fields[0].id, "value": "  Updated\ntext  ", "position": 99},
+            {"id": self.fields[1].id, "value": [], "label": "Ignored"},
+            {"id": self.fields[0].id, "value": document("  Updated", "", "text  "), "position": 99},
         ]
         response = self.save(changes)
         self.assertEqual(response.status_code, 200)
         self.assertEqual([field["id"] for field in response.json["fields"]], [item["id"] for item in changes])
+        self.assertEqual([field["value"] for field in response.json["fields"]], [item["value"] for item in changes])
         db.session.expire_all()
         for change in changes:
             field = db.session.get(Profile_Field, change["id"])
@@ -72,24 +77,30 @@ class ProfileFieldRoutesTest(unittest.TestCase):
             self.assertEqual(field.label, original["label"])
             self.assertEqual(field.position, original["position"])
             self.assertEqual(field.profile_subsection_id, original["profileSubsectionId"])
-        self.assertEqual(self.fields[2].value, "Original")
+        self.assertEqual(self.fields[2].value, document("Original"))
 
     def test_fields_outside_target_profile_or_missing_reject_entire_batch(self):
         for field_id in [self.fields[2].id, self.fields[4].id, 99999]:
             with self.subTest(field_id=field_id):
                 response = self.save([
-                    {"id": self.fields[0].id, "value": "Should not save"},
-                    {"id": field_id, "value": "Wrong profile"},
+                    {"id": self.fields[0].id, "value": document("Should not save")},
+                    {"id": field_id, "value": document("Wrong profile")},
                 ])
                 self.assertEqual(response.status_code, 404)
                 self.assertEqual(response.json["error"]["code"], "PROFILE_FIELD_NOT_FOUND")
                 self.assert_unchanged()
 
     def test_invalid_entries_and_duplicates_reject_entire_batch(self):
-        valid = {"id": self.fields[0].id, "value": "Should not save"}
+        valid = {"id": self.fields[0].id, "value": document("Should not save")}
         invalid_entries = [None, [], {}, valid, {"id": self.fields[1].id}]
-        invalid_entries += [{"id": value, "value": "text"} for value in [True, "1", 0, -1, 1.5]]
-        invalid_entries += [{"id": self.fields[1].id, "value": value} for value in [None, 1, False, [], {}]]
+        invalid_entries += [{"id": value, "value": document("text")} for value in [True, "1", 0, -1, 1.5]]
+        invalid_values = [
+            None, 1, False, "legacy text", {}, [None], [{}],
+            [{"type": "paragraph", "children": []}],
+            [{"type": "paragraph", "children": [None]}],
+            document(123),
+        ]
+        invalid_entries += [{"id": self.fields[1].id, "value": value} for value in invalid_values]
         for entry in invalid_entries:
             with self.subTest(entry=entry):
                 response = self.save([valid, entry])
@@ -112,7 +123,7 @@ class ProfileFieldRoutesTest(unittest.TestCase):
             self.assertEqual(self.save([], profile_id).status_code, 404)
         with self.client.session_transaction() as session:
             session.clear()
-        response = self.save([{"id": self.fields[0].id, "value": "Unauthorized"}])
+        response = self.save([{"id": self.fields[0].id, "value": document("Unauthorized")}])
         self.assertEqual(response.status_code, 401)
         self.assertEqual(response.json["error"]["code"], "USER_NOT_LOGGED_IN")
         self.assert_unchanged()
@@ -132,26 +143,26 @@ class ProfileFieldRoutesTest(unittest.TestCase):
         self.assert_unchanged()
         response = self.client.patch(f"/profiles/{self.profile_id}/fields", json={
             "title": "Combined",
-            "fields": [{"id": self.fields[0].id, "value": "Updated"}],
+            "fields": [{"id": self.fields[0].id, "value": document("Updated")}],
         })
         self.assertEqual(response.status_code, 200)
         db.session.expire_all()
         self.assertEqual(db.session.get(Profile, self.profile_id).title, "Combined")
-        self.assertEqual(self.fields[0].value, "Updated")
+        self.assertEqual(self.fields[0].value, document("Updated"))
 
     def test_invalid_title_or_field_prevents_entire_save(self):
         original_title = db.session.get(Profile, self.profile_id).title
         for title in [None, "", "  ", 7, [], {}]:
             response = self.client.patch(f"/profiles/{self.profile_id}/fields", json={
                 "title": title,
-                "fields": [{"id": self.fields[0].id, "value": "Must not save"}],
+                "fields": [{"id": self.fields[0].id, "value": document("Must not save")}],
             })
             self.assertEqual(response.status_code, 400)
             self.assert_unchanged()
             self.assertEqual(db.session.get(Profile, self.profile_id).title, original_title)
         response = self.client.patch(f"/profiles/{self.profile_id}/fields", json={
             "title": "Must not save",
-            "fields": [{"id": self.fields[2].id, "value": "Wrong profile"}],
+            "fields": [{"id": self.fields[2].id, "value": document("Wrong profile")}],
         })
         self.assertEqual(response.status_code, 404)
         self.assert_unchanged()
@@ -168,7 +179,7 @@ class ProfileFieldRoutesTest(unittest.TestCase):
         with patch.object(db.session, "commit", side_effect=fail_after_flush):
             response = self.client.patch(f"/profiles/{self.profile_id}/fields", json={
                 "title": "Should roll back",
-                "fields": [{"id": field.id, "value": "Should roll back"} for field in self.fields[:2]],
+                "fields": [{"id": field.id, "value": document("Should roll back")} for field in self.fields[:2]],
             })
         self.assertEqual(response.status_code, 500)
         self.assertEqual(response.json["error"]["code"], "ERROR_UPDATING_PROFILE_FIELDS")
