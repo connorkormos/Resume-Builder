@@ -8,7 +8,7 @@ import ProfileSlateField from './ProfileSlateField';
 
 import styles from '../Profile.module.css';
 
-export default function ProfileSection({ section, fieldChanges = {}, onFieldChange, onAddSubsection, onDeleteSection, onDeleteSubsection, openSections, setOpenSections }) {
+export default function ProfileSection({ section, saving, fieldChanges = {}, onFieldChange, onAddSubsection, onDeleteSection, onDeleteSubsection, openSections, setOpenSections }) {
     const isMobile = useMediaQuery('(max-width: 768px)');
 
     if (!section) {
@@ -29,7 +29,7 @@ export default function ProfileSection({ section, fieldChanges = {}, onFieldChan
                     <MdExpandMore className={styles.toggleShowSectionButton} />
                     {/* {openSections.includes(section.id) ? 'Collapse' : 'Expand'} */}
                 </span>
-                <button className={styles.deleteSectionButton} type="button" onClick={() => onDeleteSection(section.id)}>
+                <button className={styles.deleteSectionButton} type="button" disabled={saving} onClick={() => onDeleteSection(section.id)}>
                     Delete {!isMobile && 'Section'}
                 </button>
             </div>
@@ -53,7 +53,7 @@ export default function ProfileSection({ section, fieldChanges = {}, onFieldChan
                         {/* Render subsection content here */}
                         <>
                             {/* <div className={styles.subsectionButtonsWrapper}> */}
-                            <button className={styles.deleteSubsectionButton} type="button" onClick={() => onDeleteSubsection(section.id, subsection.id, index + 1)}>
+                            <button className={styles.deleteSubsectionButton} type="button" disabled={saving} onClick={() => onDeleteSubsection(section.id, subsection.id, index + 1)}>
                                 Delete {!isMobile && 'Subsection'}
                             </button>
                             {/* </div> */}
@@ -65,6 +65,7 @@ export default function ProfileSection({ section, fieldChanges = {}, onFieldChan
                 <button
                     className={styles.addSubsectionButton}
                     type="button"
+                    disabled={saving}
                     onClick={() => onAddSubsection(section.id)}
                 >
                     + Add {!isMobile && 'Subsection'}

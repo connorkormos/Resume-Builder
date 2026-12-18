@@ -51,6 +51,16 @@ function ProfileEditor({ initialProfile }) {
         });
     };
 
+    const runRequestWithSavingState = async (request) => {
+        if (saving) return;
+        setSaving(true);
+        try {
+            return await request();
+        } finally {
+            setSaving(false);
+        }
+    };
+
     const saveChanges = async (event) => {
         event.preventDefault();
         if (!hasChanges) {
@@ -58,11 +68,8 @@ function ProfileEditor({ initialProfile }) {
             return;
         };
         if (titleChanged && !title.trim()) return;
-        if (saving) return;
         const fields = Object.values(fieldChanges).map(({ field, value }) => ({ id: field.id, value }));
-        setSaving(true);
-        const response = await updateProfileFieldsInApi(profile.id, fields, titleChanged ? title : undefined);
-        setSaving(false);
+        const response = await runRequestWithSavingState(() => updateProfileFieldsInApi(profile.id, fields, titleChanged ? title : undefined));
         if (!response) return;
         const savedFields = new Map(response.fields.map((field) => [field.id, field]));
         const updatedProfile = {
@@ -93,7 +100,7 @@ function ProfileEditor({ initialProfile }) {
     };
 
     const addProfileSection = async (sectionType) => {
-        const section = await addProfileSectionToApi(profile.id, sectionType);
+        const section = await runRequestWithSavingState(() => addProfileSectionToApi(profile.id, sectionType));
         if (!section) return;
         const updatedProfile = { ...profile, sections: [...(profile.sections ?? []), section] };
         setProfile(updatedProfile);
@@ -102,7 +109,7 @@ function ProfileEditor({ initialProfile }) {
     };
 
     const addProfileSubsection = async (sectionId) => {
-        const subsection = await addProfileSubsectionToApi(sectionId);
+        const subsection = await runRequestWithSavingState(() => addProfileSubsectionToApi(sectionId));
         if (!subsection) return;
         const updatedProfile = {
             ...profile,
@@ -129,7 +136,7 @@ function ProfileEditor({ initialProfile }) {
         const subsection = section?.subsections?.find((item) => item.id === subsectionId);
         if (!subsection || !window.confirm(`Delete subsection ${number} from ${section.label}? Its fields will also be deleted.`)) return;
 
-        if (!await deleteProfileSubsectionFromApi(sectionId, subsectionId)) return;
+        if (!await runRequestWithSavingState(() => deleteProfileSubsectionFromApi(sectionId, subsectionId))) return;
         const updatedProfile = {
             ...profile,
             sections: profile.sections.map((item) => item.id === sectionId ? {
@@ -146,7 +153,7 @@ function ProfileEditor({ initialProfile }) {
         const section = profile.sections.find((item) => item.id === sectionId);
         if (!section || !window.confirm(`Delete the ${section.label} section? Its subsections and fields will also be deleted.`)) return;
 
-        if (!await deleteProfileSectionFromApi(sectionId)) return;
+        if (!await runRequestWithSavingState(() => deleteProfileSectionFromApi(sectionId))) return;
         const updatedProfile = {
             ...profile,
             sections: profile.sections.filter((item) => item.id !== sectionId),
@@ -181,6 +188,7 @@ function ProfileEditor({ initialProfile }) {
                         <ProfileSection
                             key={section.id}
                             section={section}
+                            saving={saving}
                             fieldChanges={fieldChanges}
                             onFieldChange={changeField}
                             onAddSubsection={addProfileSubsection}
@@ -197,7 +205,7 @@ function ProfileEditor({ initialProfile }) {
                 {availableSections.length > 0 && (
                     <div className={styles.availableSectionsWrapper}>
                         {availableSections.map((section) => (
-                            <button key={section.type} className={styles.addSectionButton} type="button" onClick={() => addProfileSection(section.type)}>
+                            <button key={section.type} className={styles.addSectionButton} type="button" disabled={saving} onClick={() => addProfileSection(section.type)}>
                                 + Add {section.label} Section
                             </button>
                         ))}
