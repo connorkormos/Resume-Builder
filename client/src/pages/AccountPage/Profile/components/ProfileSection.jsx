@@ -1,15 +1,14 @@
 import React from 'react';
 
-import { MdExpandMore, MdExpandLess } from "react-icons/md";
+import { MdExpandMore } from "react-icons/md";
 
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 
-import ProfileField from './ProfileField';
 import ProfileSlateField from './ProfileSlateField';
 
 import styles from '../Profile.module.css';
 
-export default function ProfileSection({ section, fieldChanges = {}, onFieldChange, onFieldLinkChange, onAddSubsection, onDeleteSection, onDeleteSubsection, openSections, setOpenSections }) {
+export default function ProfileSection({ section, fieldChanges = {}, onFieldChange, onAddSubsection, onDeleteSection, onDeleteSubsection, openSections, setOpenSections }) {
     const isMobile = useMediaQuery('(max-width: 768px)');
 
     if (!section) {
@@ -35,7 +34,6 @@ export default function ProfileSection({ section, fieldChanges = {}, onFieldChan
                 </button>
             </div>
             {openSections.includes(section.id) && (section.subsections ?? []).map((subsection, index) => {
-                // return <ProfileSlateField key={subsection.id} />
                 return (
                     <div key={subsection.id} className={styles.profileSubsectionWrapper}>
                         <div className={styles.profileSubsectionHeader}>
@@ -45,14 +43,12 @@ export default function ProfileSection({ section, fieldChanges = {}, onFieldChan
                             </button> */}
                         </div>
                         {(subsection.fields ?? []).map((field) => (
-                            <ProfileSlateField key={field.id} field={field} />
-                                // <ProfileField 
-                                //     key={field.id}
-                                //     field={field}
-                                //     fieldChanges={fieldChanges}
-                                //     onFieldChange={onFieldChange}
-                                //     onFieldLinkChange={onFieldLinkChange}
-                                // />
+                            <ProfileSlateField
+                                key={field.id}
+                                field={field}
+                                value={fieldChanges[field.id]?.value ?? field.value}
+                                onFieldChange={onFieldChange}
+                            />
                         ))}
                         {/* Render subsection content here */}
                         <>

@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useCallback } from 'react';
+import React, { useState } from 'react';
 import RenderElement from '@/features/Slate/RenderElement.jsx';
 import Leaf from '@/features/Slate/renderLeaf.jsx';
 
@@ -6,7 +6,6 @@ import { createEditor } from 'slate';
 import { Slate, Editable, withReact } from 'slate-react';
 
 import styles from './ProfileSlateField.module.css';
-
 
 const renderElement = (props) => (
     <RenderElement {...props} type={props.element.type} />
@@ -16,47 +15,32 @@ const renderLeaf = (props) => (
     <Leaf {...props} isProfileField />
 );
 
-export default function ProfileSlateField({ field }) {
-    const editor = useMemo(() => withReact(createEditor()), []);
-
-    const initialValue = [
-        {
-            type: 'paragraph',
-            children: [{ text: '' }],
-        },
-    ];
-
-    const [value, setValue] = useState(initialValue);
+export default function ProfileSlateField({ field, value, onFieldChange }) {
+    const [editor] = useState(() => {
+        const editor = withReact(createEditor());
+        // Keep pasted content plain until the profile supports rich formatting.
+        editor.insertData = editor.insertTextData;
+        return editor;
+    });
+    const [initialValue] = useState(() => value.length
+        ? structuredClone(value)
+        : [{ type: 'paragraph', children: [{ text: '' }] }]
+    );
 
     return (
         <div className={styles.profileSlateFieldContainer}>
+            <span id={`profile-field-${field.id}`}>{field.label}:</span>
             <Slate
                 editor={editor}
                 initialValue={initialValue}
-                onChange={(nextValue) => setValue(nextValue)}
+                onValueChange={(nextValue) => onFieldChange(field, nextValue)}
             >
                 <Editable
-                    placeholder={field?.label ?? "Enter some rich text..."}
+                    aria-labelledby={`profile-field-${field.id}`}
+                    className={styles.editor}
+                    placeholder={field.label}
                     renderElement={renderElement}
                     renderLeaf={renderLeaf}
-                // renderElement={({ attributes, children, element }) => {
-                //     switch (element.type) {
-                //         case 'code':
-                //             return (
-                //                 <pre {...attributes}>
-                //                     <code>{children}</code>
-                //                 </pre>
-                //             );
-                //         default:
-                //             return <p {...attributes}>{children}</p>;
-                //     }
-                // }}
-                // renderLeaf={({ attributes, children, leaf }) => {
-                //     let content = children;
-                //     if (leaf.bold) content = <strong>{content}</strong>;
-                //     if (leaf.italic) content = <em>{content}</em>;
-                //     return <span {...attributes}>{content}</span>;
-                // }}
                 />
             </Slate>
         </div>

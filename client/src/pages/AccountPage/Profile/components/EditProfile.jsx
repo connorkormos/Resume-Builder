@@ -20,6 +20,7 @@ function ProfileEditor({ initialProfile }) {
     const dispatch = useDispatch();
     const [profile, setProfile] = useState(initialProfile);
     const [title, setTitle] = useState(initialProfile.title ?? '');
+    const [saving, setSaving] = useState(false);
     const [fieldChanges, setFieldChanges] = useState({});
     const [availableSections, setAvailableSections] = useState([]);
     const titleChanged = title !== (profile.title ?? '');
@@ -35,19 +36,17 @@ function ProfileEditor({ initialProfile }) {
         return () => { active = false; };
     }, [profile.id]);
 
-    const changeField = (field, value, property = 'value') => {
-        const nextValue = property === 'link' && !value.trim() ? null : value;
-        const originalValue = property === 'link' ? field.link || null : field.value ?? '';
+    const changeField = (field, value) => {
+        // A cleared Slate paragraph and an untouched database field are equivalent.
+        const empty = value.length === 1 && value[0].children.length === 1
+            && value[0].children[0].text === '';
+        const nextValue = empty ? [] : value;
         setFieldChanges((current) => {
-            const next = { ...current };
-            const changes = { ...current[field.id] };
-            if (nextValue === originalValue) {
-                delete changes[property];
-            } else {
-                changes[property] = nextValue;
+            if (JSON.stringify(nextValue) !== JSON.stringify(field.value)) {
+                return { ...current, [field.id]: { field, value: nextValue } };
             }
-            if (Object.keys(changes).length > 0) next[field.id] = changes;
-            else delete next[field.id];
+            const next = { ...current };
+            delete next[field.id];
             return next;
         });
     };
@@ -59,17 +58,11 @@ function ProfileEditor({ initialProfile }) {
             return;
         };
         if (titleChanged && !title.trim()) return;
-        const originalFields = new Map(profile.sections
-            .flatMap((section) => section.subsections)
-            .flatMap((subsection) => subsection.fields)
-            .map((field) => [field.id, field]));
-        const fields = Object.entries(fieldChanges).map(([id, changes]) => ({
-            id: Number(id),
-            // The endpoint requires a value even when only the link changed.
-            value: changes.value ?? originalFields.get(Number(id))?.value ?? '',
-            ...(Object.hasOwn(changes, 'link') ? { link: changes.link } : {}),
-        }));
+        if (saving) return;
+        const fields = Object.values(fieldChanges).map(({ field, value }) => ({ id: field.id, value }));
+        setSaving(true);
         const response = await updateProfileFieldsInApi(profile.id, fields, titleChanged ? title : undefined);
+        setSaving(false);
         if (!response) return;
         const savedFields = new Map(response.fields.map((field) => [field.id, field]));
         const updatedProfile = {
@@ -84,9 +77,18 @@ function ProfileEditor({ initialProfile }) {
             })),
         };
         setProfile(updatedProfile);
-        setTitle(updatedProfile.title ?? '');
         dispatch(updateProfile(updatedProfile));
-        setFieldChanges({});
+        setFieldChanges((current) => {
+            // Keep edits made while the request was in flight, including reversions.
+            const next = { ...current };
+            for (const { id, value } of fields) {
+                const { field } = fieldChanges[id];
+                const latest = current[id]?.value ?? field.value;
+                if (JSON.stringify(latest) === JSON.stringify(value)) delete next[id];
+                else next[id] = { field: savedFields.get(id), value: latest };
+            }
+            return next;
+        });
         window.alert('Changes saved successfully.');
     };
 
@@ -181,7 +183,6 @@ function ProfileEditor({ initialProfile }) {
                             section={section}
                             fieldChanges={fieldChanges}
                             onFieldChange={changeField}
-                            onFieldLinkChange={(field, link) => changeField(field, link, 'link')}
                             onAddSubsection={addProfileSubsection}
                             onDeleteSection={deleteProfileSection}
                             onDeleteSubsection={deleteProfileSubsection}
@@ -190,7 +191,7 @@ function ProfileEditor({ initialProfile }) {
                         />
                     ))}
                 </div>
-                <button className={styles.saveChangesButton} type="submit">
+                <button className={styles.saveChangesButton} type="submit" disabled={saving}>
                     Save Changes
                 </button>
                 {availableSections.length > 0 && (

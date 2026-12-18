@@ -1,4 +1,16 @@
 .profileSlateFieldContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.editor {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
     background-color: #f5f5f5;
-    color: black !important;
+    color: black;
+}
+
+.editor p {
+    margin: 0;
 }
