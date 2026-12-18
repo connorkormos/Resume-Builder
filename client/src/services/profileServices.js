@@ -8,6 +8,7 @@ export const addProfileSubsectionToApi = async (sectionId) => {
       });
    } catch (error) {
       console.error('Error adding profile subsection: ', error);
+      window.alert(error?.message || 'Could not add the subsection. Please try again.');
       return null;
    }
 };
@@ -21,6 +22,7 @@ export const deleteProfileSubsectionFromApi = async (sectionId, subsectionId) =>
       return true;
    } catch (error) {
       console.error('Error deleting profile subsection: ', error);
+      window.alert(error?.message || 'Could not delete the subsection. Please try again.');
       return false;
    }
 };
@@ -34,6 +36,7 @@ export const deleteProfileSectionFromApi = async (sectionId) => {
       return true;
    } catch (error) {
       console.error('Error deleting profile section: ', error);
+      window.alert(error?.message || 'Could not delete the section. Please try again.');
       return false;
    }
 };
@@ -49,6 +52,7 @@ export const updateProfileFieldsInApi = async (profileId, fields, title) => {
       });
    } catch (error) {
       console.error('Error updating profile fields: ', error);
+      window.alert(error?.message || 'Could not save your profile. Please try again.');
       return null;
    }
 };

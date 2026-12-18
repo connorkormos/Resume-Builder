@@ -21,6 +21,7 @@ function ProfileEditor({ initialProfile }) {
     const [profile, setProfile] = useState(initialProfile);
     const [title, setTitle] = useState(initialProfile.title ?? '');
     const [saving, setSaving] = useState(false);
+    const [showSaveNotice, setShowSaveNotice] = useState(false);
     const [fieldChanges, setFieldChanges] = useState({});
     const [availableSections, setAvailableSections] = useState([]);
     const titleChanged = title !== (profile.title ?? '');
@@ -53,6 +54,7 @@ function ProfileEditor({ initialProfile }) {
 
     const runRequestWithSavingState = async (request) => {
         if (saving) return;
+        setShowSaveNotice(false);
         setSaving(true);
         try {
             return await request();
@@ -96,7 +98,7 @@ function ProfileEditor({ initialProfile }) {
             }
             return next;
         });
-        window.alert('Changes saved successfully.');
+        setShowSaveNotice(true);
     };
 
     const addProfileSection = async (sectionType) => {
@@ -169,6 +171,11 @@ function ProfileEditor({ initialProfile }) {
 
     return (
         <div className={styles.editProfileContainer}>
+            {showSaveNotice && (
+                <div role="status" className={styles.saveNotice} onAnimationEnd={() => setShowSaveNotice(false)}>
+                    Profile saved successfully!
+                </div>
+            )}
             <h2 className={styles.profileHeading}>Edit Profile</h2>
             <form className={styles.editProfileForm} onSubmit={saveChanges}>
                 <div className={styles.editProfileFormGroup}>

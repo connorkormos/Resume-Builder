@@ -218,6 +218,42 @@ textarea.profileFormInput {
     }
 }
 
+.saveNotice {
+    position: fixed;
+    top: 2.5rem;
+    align-self: center;
+    z-index: 1000;
+    pointer-events: none;
+    width: max-content;
+    max-width: 95vw;
+    padding: 0.5rem 1rem;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--color-main-white);
+    background: var(--bootstrap-purple-dark);
+    border: 1px solid color-mix(in srgb, var(--bootstrap-purple), white 25%);
+    border-radius: var(--border-radius-button-main);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 25%);
+    animation: profileSaved 3.5s ease-out forwards;
+}
+
+@keyframes profileSaved {
+    0% {
+        transform: translateY(calc(-100% - 2rem));
+        animation-timing-function: cubic-bezier(0.22, 0.65, 0.35, 1);
+    }
+    17.5%, 90% {
+        transform: translateY(0);
+        opacity: 1;
+    }
+    100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .saveNotice { transform: none !important; }
+}
+
 .editProfileContainer {
     display: flex;
     flex-direction: column;
