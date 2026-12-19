@@ -23,7 +23,7 @@ def get_available_sections(profile_id):
     available_sections = [
         {"type": section["type"], "label": section["label"]}
         for section in SECTION_DEFINITIONS.values()
-        if section["type"] not in current_profile_sections
+        if section["type"] != "custom" and section["type"] not in current_profile_sections
     ]
     return jsonify(available_sections), 200
 
@@ -62,8 +62,7 @@ def add_profile_section(profile_id):
             message="Section already exists in the profile.",
         )
     
-    section_definition = SECTION_DEFINITIONS.get(section_type)
-    if not section_definition:
+    if section_type == "custom" or section_type not in SECTION_DEFINITIONS:
         return generate_error(
             error_type="BAD_REQUEST",
             code="INVALID_SECTION_TYPE",

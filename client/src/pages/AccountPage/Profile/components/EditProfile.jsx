@@ -163,6 +163,7 @@ function ProfileEditor({ initialProfile }) {
         removeFieldChanges(section.subsections.flatMap((subsection) => subsection.fields.map((field) => field.id)));
         setProfile(updatedProfile);
         dispatch(updateProfile(updatedProfile));
+        if (section.type === 'custom') return;
         setAvailableSections((current) => current.some((item) => item.type === section.type)
             ? current : [...current, { type: section.type, label: section.label }]);
     };

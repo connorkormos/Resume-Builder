@@ -45,8 +45,17 @@ class ProfileBuildersTest(unittest.TestCase):
             f"/profiles/sections/{self.profile.id}", json={"type": section_type}
         )
 
-    def test_each_definition_creates_one_subsection_with_persisted_default_fields(self):
-        for position, (section_type, definition) in enumerate(SECTION_DEFINITIONS.items()):
+    def test_custom_sections_are_unavailable_for_profiles(self):
+        response = self.client.get(f"/profiles/sections/{self.profile.id}/available")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual({item["type"] for item in response.json}, set(SECTION_DEFINITIONS) - {"custom"})
+        self.assertEqual(self.add_section("custom").status_code, 400)
+        self.assertEqual(Profile_Section.query.count(), 0)
+
+    def test_each_profile_definition_creates_one_subsection_with_persisted_default_fields(self):
+        types = [key for key in SECTION_DEFINITIONS if key != "custom"]
+        for position, section_type in enumerate(types):
+            definition = SECTION_DEFINITIONS[section_type]
             with self.subTest(section_type=section_type):
                 response = self.add_section(section_type)
                 self.assertEqual(response.status_code, 201)

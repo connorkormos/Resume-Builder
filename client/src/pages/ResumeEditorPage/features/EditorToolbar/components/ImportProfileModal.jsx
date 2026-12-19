@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { setActiveEditorId, applyManualProfileMatch } from '@/store/resumeSlice';
 import { ActionCreators as UndoActionCreators } from "redux-undo";
+import { getProfileFieldText } from '../helpers/importProfileHelpers';
 import { getManualProfileMatchStatus } from '../helpers/manualProfileMatchHistory';
 
 import { FaCheck } from "react-icons/fa6";
@@ -21,7 +22,6 @@ export default function ImportProfileModal({ sessionId, unmatchedFields, replace
         pendingMatchHistory.current = { past: resumeHistory.past, future: resumeHistory.future };
         dispatch(setActiveEditorId(null));
         setSelectedProfileField(profileField);
-        console.log("Selected Profile Field", profileField);
     }
 
     useEffect(() => {
@@ -56,7 +56,7 @@ export default function ImportProfileModal({ sessionId, unmatchedFields, replace
     };
     // group unmatched fields by their section labels
     const groupedFields = unmatchedFields.reduce((acc, field) => {
-        const section = field.sectionLabel || 'Uncategorized';
+        const section = `${field.sectionLabel} · Subsection ${field.subsectionNumber}`;
         if (!acc[section]) acc[section] = [];
         acc[section].push(field);
         return acc;
@@ -79,7 +79,7 @@ export default function ImportProfileModal({ sessionId, unmatchedFields, replace
                                     <li key={field.id} className={styles.unmatchedFieldsModalListItem}>
                                         <div className={styles.unmatchedFieldsModalRow}>
                                             <span><strong>{field.label || 'Unnamed Field'}: </strong></span>
-                                            <span>{field.value || 'No Value'}</span>
+                                            <span style={{ whiteSpace: 'pre-wrap' }}>{getProfileFieldText(field)}</span>
                                         </div>
                                         <div className={styles.unmatchedFieldsModalRow}>
                                             {/* <button
@@ -129,14 +129,6 @@ export default function ImportProfileModal({ sessionId, unmatchedFields, replace
                         </ul>
                     </div>
                 ))}
-                {/* <ul>
-                    {unmatchedFields.map((field, index) => (
-                        <li key={index}>
-                            {field.label || 'Unnamed Field'}:
-                            <span>{field.value || 'No Value'}</span>
-                        </li>
-                    ))}
-                </ul> */}
             </div>
             <div className={styles.unmatchedFieldsModalFooter}>
                 <button className={styles.closeModalButton} onClick={onClose}>Close</button>

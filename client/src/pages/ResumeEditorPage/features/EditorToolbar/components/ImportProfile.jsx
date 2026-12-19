@@ -9,7 +9,7 @@ import { updateField } from "@/store/resumeSlice";
 import { updateProfile } from "@/store/userSlice";
 
 import { getUserProfile } from '@/services/profileServices';
-import { pairProfileSubsections, matchProfileFields, findProbableMatches, logUnmatchedProfileItems } from '../helpers/importProfileHelpers';
+import { matchProfileFields } from '../helpers/importProfileHelpers';
 import ImportProfileModal from './ImportProfileModal';
 
 function replaceFieldValueText(slateFieldValue, profileField, containsListItems = false) {
@@ -111,10 +111,7 @@ export default function ImportProfile() {
     const [isImporting, setIsImporting] = useState(false);
     const [importError, setImportError] = useState('');
     const importRequest = useRef(0);
-    const resumeSections = useSelector((state) => state.resume.present?.sections?.byId);
     const reduxResume = useSelector((state) => state.resume.present);
-    const resumeFields = reduxResume.fields.byId;
-    const resumeSubsections = reduxResume.subsections.byId;
 
     const [unmatchedFields, setUnmatchedFields] = useState([]);
     const [showUnmatchedFieldsModal, setShowUnmatchedFieldsModal] = useState(false);
@@ -125,33 +122,16 @@ export default function ImportProfile() {
     }, []);
 
     const importProfileSections = (profileSections) => {
-        if (!resumeFields || !resumeSubsections || !resumeSections || !Array.isArray(profileSections)) return;
-
-        // Pair subsections by section type, then match their fields by label.
-        const pairs = pairProfileSubsections(profileSections, reduxResume);
-        const { matchedFields, potentialMatches } = matchProfileFields(pairs.subsectionPairs, resumeFields);
-
-        // Import text and links using the existing Slate formatting and save each field.
+        const { matchedFields, unmatchedProfileFields } = matchProfileFields(profileSections, reduxResume);
         for (const { resumeField, profileField } of matchedFields) {
             const value = replaceFieldValueText(resumeField.value, profileField);
             dispatch(updateField({ id: resumeField.id, value }));
         }
 
-        const probableMatches = findProbableMatches(potentialMatches);
-
-        for (const { resumeField, profileField } of probableMatches) {
-            const value = replaceFieldValueText(resumeField.value, profileField);
-            dispatch(updateField({ id: resumeField.id, value }));
-        }
-
-        console.log('Probable matches:', probableMatches);
-
-        const { unmatchedProfileFields } = logUnmatchedProfileItems({ profileSections, resume: reduxResume, pairs, matchedFields, probableMatches, potentialMatches });
+        setUnmatchedFields(unmatchedProfileFields);
+        setShowUnmatchedFieldsModal(unmatchedProfileFields.length > 0);
         if (unmatchedProfileFields.length > 0) {
-            console.log('Unmatched profile fields:', unmatchedProfileFields);
-            setUnmatchedFields(unmatchedProfileFields);
             setManualMatchSessionId(crypto.randomUUID());
-            setShowUnmatchedFieldsModal(true);
         }
     }
 
