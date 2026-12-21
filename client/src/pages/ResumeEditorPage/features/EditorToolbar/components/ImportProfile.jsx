@@ -9,99 +9,8 @@ import { updateField } from "@/store/resumeSlice";
 import { updateProfile } from "@/store/userSlice";
 
 import { getUserProfile } from '@/services/profileServices';
-import { matchProfileFields } from '../helpers/importProfileHelpers';
+import { matchProfileFields, replaceResumeFieldValue } from '../helpers/importProfileHelpers';
 import ImportProfileModal from './ImportProfileModal';
-
-function replaceFieldValueText(slateFieldValue, profileField, containsListItems = false) {
-    const profileFieldValue = profileField.value;
-    const profileFieldLink = profileField.link ?? null;
-    if (typeof profileFieldValue !== 'string') return slateFieldValue;
-
-    // Link marks belong on every text leaf, including empty and nested leaves.
-    const applyProfileFieldLink = (node) => {
-        if (typeof node.text === 'string') return { ...node, link: profileFieldLink };
-        if (Array.isArray(node.children)) {
-            return { ...node, children: node.children.map(applyProfileFieldLink) };
-        }
-        return { ...node };
-    };
-
-    // Preserve existing leaf colors unless the caller explicitly supplies one.
-    // const colorOverride = fontColor != null ? { color: fontColor } : {};
-    const profileText = profileFieldValue.trim();
-    const profileTextSegments = containsListItems
-        ? profileText.split(/\r?\n/).map((textSegment) => textSegment.trim()).filter(Boolean)
-        : profileText.split(/\s+/).filter(Boolean);
-
-    // Keep an empty list item when importing blank text so the list stays editable.
-    if (containsListItems && profileTextSegments.length === 0) profileTextSegments.push('');
-    const slateNodesToUpdate =
-        containsListItems
-            ? profileTextSegments.map((textSegment, index) => slateFieldValue[index] ?? slateFieldValue.at(-1) ?? {
-                type: 'list-item',
-                children: [{ text: textSegment }],
-            })
-            : slateFieldValue;
-    let wordIndex = 0;
-
-    return slateNodesToUpdate.map((slateNode, index) => {
-        if (slateNode.type === 'unordered-list' || slateNode.type === 'ordered-list') {
-            return {
-                ...slateNode,
-                children: replaceFieldValueText(slateNode.children, profileField, true),
-            };
-        }
-
-        let replacementText = profileText;
-        if (containsListItems) {
-            replacementText = profileTextSegments[index];
-        } else if (slateNodesToUpdate.length > 1) {
-            const originalText = slateNode.children.map((child) => child.text ?? '').join('');
-            const originalWordCount = originalText.trim().split(/\s+/).filter(Boolean).length;
-            const endIndex = index === slateNodesToUpdate.length - 1
-                ? profileTextSegments.length
-                : wordIndex + originalWordCount;
-            replacementText = profileTextSegments.slice(wordIndex, endIndex).join(' ');
-            wordIndex = endIndex;
-        }
-
-        const textChildIndexes = slateNode.children.flatMap((child, childIndex) =>
-            typeof child.text === 'string' ? [childIndex] : [],
-        );
-        const contentChildIndexes = textChildIndexes.filter(
-            (childIndex) => slateNode.children[childIndex].text.trim().length > 0,
-        );
-        const lastIconIndex = slateNode.children.findLastIndex((child) => child.type === 'icon');
-        // Empty blocks get one destination; existing text keeps its current slots.
-        // Prefer text after the last icon, preserving its leading caret placeholder.
-        const emptyTextTargetIndex = textChildIndexes.find((childIndex) => childIndex > lastIconIndex)
-            ?? textChildIndexes[0];
-        const replacementIndexes = new Set(contentChildIndexes.length > 0
-            ? contentChildIndexes
-            : emptyTextTargetIndex !== undefined ? [emptyTextTargetIndex] : []);
-
-        return {
-            ...slateNode,
-            children: slateNode.children.map((child, childIndex) => {
-                if (!replacementIndexes.has(childIndex)) return applyProfileFieldLink(child);
-                const slateFieldTextIsAllCaps = /\p{L}/u.test(child.text)
-                    && child.text === child.text.toUpperCase();
-                const leadingWhitespace = child.text.match(/^\s*/)[0];
-                // Whitespace-only destinations retain their whitespace once, as a prefix.
-                const trailingWhitespace = child.text.trim().length > 0
-                    ? child.text.match(/\s*$/)[0] : '';
-                return {
-                    ...child,
-                    link: profileFieldLink,
-                    // ...colorOverride,
-                    text: leadingWhitespace
-                        + (slateFieldTextIsAllCaps ? replacementText.toUpperCase() : replacementText)
-                        + trailingWhitespace,
-                };
-            }),
-        };
-    });
-}
 
 export default function ImportProfile() {
 
@@ -124,7 +33,7 @@ export default function ImportProfile() {
     const importProfileSections = (profileSections) => {
         const { matchedFields, unmatchedProfileFields } = matchProfileFields(profileSections, reduxResume);
         for (const { resumeField, profileField } of matchedFields) {
-            const value = replaceFieldValueText(resumeField.value, profileField);
+            const value = replaceResumeFieldValue(resumeField.value, profileField);
             dispatch(updateField({ id: resumeField.id, value }));
         }
 
@@ -208,7 +117,6 @@ export default function ImportProfile() {
                     key={`${reduxResume.id}:${manualMatchSessionId}`}
                     sessionId={manualMatchSessionId}
                     unmatchedFields={unmatchedFields}
-                    replaceFieldValueText={replaceFieldValueText}
                     onClose={() => setShowUnmatchedFieldsModal(false)}
                 />
             )}

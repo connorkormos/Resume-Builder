@@ -4,11 +4,12 @@
 
 -Updated server side logic to support Slate JSON Profile_Field values
 -Created initial client side ProfileSlateField components
+-Updated profile field to resume field matching logic
+
 
 NEXT UP:
--Need to handle the logic of actually changing these slate values, saving them, persisting them in profiles, etc
 -Need to handle the importation into resumes logic
-   -Currently it only accepts plain text
+   -Matching complete, rendering of replacement field text INCOMPLETE
 -Need to implement baseline styling changes that are allowed
    -Links, bold/italicize/underline, lists (which need to be handled differently to prevent resume styling overrides)
       -Basically, small string specific points of emphasis to communicate something are fine, but altering the flow/theme of the resume is not

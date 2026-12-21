@@ -1,6 +1,34 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { getProfileFieldText, matchProfileFields } from '../src/pages/ResumeEditorPage/features/EditorToolbar/helpers/importProfileHelpers.js';
+import { getProfileFieldText, getSharedMarks, matchProfileFields } from '../src/pages/ResumeEditorPage/features/EditorToolbar/helpers/importProfileHelpers.js';
+
+test('shared marks ignore icons, blank leaves, links, and inconsistent formatting', () => {
+    const paragraph = { type: 'paragraph', textAlign: 'center', children: [
+        { text: '' },
+        { type: 'icon', children: [{ text: 'icon' }] },
+        Object.freeze({ text: 'One', bold: true, italic: true, color: 'red', link: 'url', fontSizeOffset: 0 }),
+        { text: ' ' },
+        { text: 'Two', bold: true, color: 'blue', link: 'url', fontSizeOffset: 0 },
+    ] };
+    assert.deepEqual(getSharedMarks(paragraph), { bold: true, fontSizeOffset: 0 });
+});
+
+test('individual items retain their marks while a list or field shares only bold', () => {
+    const items = [{ italic: true }, {}, { underline: true }].map(marks => ({
+        type: 'list-item', children: [{ text: 'Item', bold: true, ...marks }],
+    }));
+    assert.deepEqual(getSharedMarks(items[0]), { bold: true, italic: true });
+    assert.deepEqual(getSharedMarks({ type: 'unordered-list', children: items }), { bold: true });
+    assert.deepEqual(getSharedMarks(items), { bold: true });
+});
+
+test('empty blocks use the first non-icon leaf when available', () => {
+    const leaf = { text: '', color: 'red', link: 'url' };
+    const icon = { type: 'icon', children: [{ text: '', bold: true }] };
+    assert.deepEqual(getSharedMarks([icon, leaf]), { color: 'red' });
+    assert.deepEqual(getSharedMarks(icon), {});
+    assert.deepEqual(getSharedMarks([]), {});
+});
 
 const field = (id, label, ...lines) => ({
     id, label,

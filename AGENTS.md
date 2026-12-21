@@ -6,7 +6,7 @@ Edit code only when the user explicitly asks for an edit. â€œMake the changes,â€
 
 ## How to edit
 
-Keep changes targeted and narrowly scoped. Prefer lean, straightforward code that is easy to read and follows modern industry standards and practices. Avoid unnecessary verbosity and complexity. Consider the consequences of simplification, especially likely performance regressions, downstream side effects, and long-term maintenance costs. If the task appears to require a material departure from these guidelines, explain the tradeoff and ask the user before proceeding.
+Keep changes targeted and narrowly scoped. Prefer lean, straightforward code that is easy to read and follows modern industry standards and practices. Avoid unnecessary verbosity and complexity. Simple, straightforward, easily readable code is preferred over insignificant and inconsequential performance gains. Consider the consequences of simplification, especially likely performance regressions, downstream side effects, and long-term maintenance costs. If the task appears to require a material departure from these guidelines, explain the tradeoff and ask the user before proceeding.
 
 ## Response style
 

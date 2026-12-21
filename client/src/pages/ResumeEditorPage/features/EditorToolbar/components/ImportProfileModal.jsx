@@ -3,14 +3,14 @@ import { createPortal } from 'react-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { setActiveEditorId, applyManualProfileMatch } from '@/store/resumeSlice';
 import { ActionCreators as UndoActionCreators } from "redux-undo";
-import { getProfileFieldText } from '../helpers/importProfileHelpers';
+import { getProfileFieldText, replaceResumeFieldValue } from '../helpers/importProfileHelpers';
 import { getManualProfileMatchStatus } from '../helpers/manualProfileMatchHistory';
 
 import { FaCheck } from "react-icons/fa6";
 
 import styles from '../Toolbar.module.css';
 
-export default function ImportProfileModal({ sessionId, unmatchedFields, replaceFieldValueText, onClose }) {
+export default function ImportProfileModal({ sessionId, unmatchedFields, onClose }) {
 
     const dispatch = useDispatch();
     const resumeHistory = useSelector(state => state.resume);
@@ -41,13 +41,13 @@ export default function ImportProfileModal({ sessionId, unmatchedFields, replace
             if (!activeEditorId || !resumeField) return;
 
             pendingMatchHistory.current = null;
-            const value = replaceFieldValueText(resumeField.value, selectedProfileField);
+            const value = replaceResumeFieldValue(resumeField.value, selectedProfileField);
             dispatch(applyManualProfileMatch({ sessionId, profileFieldId: selectedProfileField.id, resumeFieldId: activeEditorId, value }));
             dispatch(setActiveEditorId(null));
             setSelectedProfileField(null);
         }
         manuallyUpdateResumeFieldValue();
-    }, [resumeHistory, selectedProfileField, sessionId, replaceFieldValueText, dispatch]);
+    }, [resumeHistory, selectedProfileField, sessionId, dispatch]);
 
     const handleHistoryAction = (action) => {
         pendingMatchHistory.current = null;
