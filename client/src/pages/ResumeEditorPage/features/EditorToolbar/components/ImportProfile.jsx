@@ -32,9 +32,10 @@ export default function ImportProfile() {
 
     const importProfileSections = (profileSections) => {
         const { matchedFields, unmatchedProfileFields } = matchProfileFields(profileSections, reduxResume);
+        const historyGroup = `profile-import:${crypto.randomUUID()}`;
         for (const { resumeField, profileField } of matchedFields) {
             const value = replaceResumeFieldValue(resumeField.value, profileField);
-            dispatch(updateField({ id: resumeField.id, value }));
+            dispatch({ ...updateField({ id: resumeField.id, value }), meta: { historyGroup } });
         }
 
         setUnmatchedFields(unmatchedProfileFields);
