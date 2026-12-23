@@ -4,7 +4,9 @@ import { useSlate } from 'slate-react';
 
 import Links from '@/pages/ResumeEditorPage/features/TextFormatting/Links';
 
-import { toggleMark, isMarkActive, setLink } from '@/features/Slate/helpers/marks.js';
+import { toggleMark, isMarkActive } from '@/features/Slate/helpers/marks.js';
+import { isBlockActive } from "@/features/Slate/helpers/blocks";
+import { toggleList } from "@/features/Slate/helpers/listBehavior";
 
 import { MdFormatListBulleted } from "react-icons/md";
 import { BiRightIndent, BiLeftIndent } from "react-icons/bi";
@@ -56,6 +58,9 @@ export default function ProfileFieldToolbar({ field }) {
                         type='button'
                         className={styles.toolbarButton}
                         aria-label="Bulleted List"
+                        aria-pressed={isBlockActive(editor, "unordered-list")}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => toggleList(editor, "unordered-list")}
                     >
                         <MdFormatListBulleted />
                     </button>

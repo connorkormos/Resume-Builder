@@ -1,12 +1,16 @@
 import React, { useState } from 'react';
-import RenderElement from '@/features/Slate/RenderElement.jsx';
-import Leaf from '@/features/Slate/renderLeaf.jsx';
 
 import { createEditor } from 'slate';
 import { Slate, Editable, withReact } from 'slate-react';
 
-import styles from './ProfileSlateField.module.css';
+import { withLists } from '@/features/Slate/helpers/withLists';
+
+import RenderElement from '@/features/Slate/RenderElement.jsx';
+import Leaf from '@/features/Slate/renderLeaf.jsx';
+
 import ProfileFieldToolbar from './ProfileFieldToolbar';
+
+import styles from './ProfileSlateField.module.css';
 
 const renderElement = (props) => (
     <RenderElement {...props} type={props.element.type} />
@@ -18,7 +22,7 @@ const renderLeaf = (props) => (
 
 export default function ProfileSlateField({ field, value, onFieldChange }) {
     const [editor] = useState(() => {
-        const editor = withReact(createEditor());
+        const editor = withReact(withLists(createEditor()));
         // Keep pasted content plain until the profile supports rich formatting.
         editor.insertData = editor.insertTextData;
         return editor;
