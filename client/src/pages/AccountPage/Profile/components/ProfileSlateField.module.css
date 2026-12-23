@@ -76,9 +76,13 @@
             border-radius: var(--border-radius-main);
             cursor: pointer;
 
+            &[aria-pressed="true"] {
+                filter: brightness(150%);
+            }
+
             &:hover {
                 /* background-color: */
-                filter: brightness(150%);
+                filter: brightness(175%);
             }
 
             &:hover::after {

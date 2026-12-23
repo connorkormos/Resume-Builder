@@ -30,12 +30,12 @@ export default function ProfileSlateField({ field, value, onFieldChange }) {
 
     return (
         <div className={styles.profileSlateFieldContainer}>
-            <ProfileFieldToolbar field={field} />
             <Slate
                 editor={editor}
                 initialValue={initialValue}
                 onValueChange={(nextValue) => onFieldChange(field, nextValue)}
             >
+            <ProfileFieldToolbar field={field} />
                 <Editable
                     aria-labelledby={`profile-field-${field.id}`}
                     className={styles.editor}
