@@ -156,3 +156,11 @@ TINY FEATURES:
 
 -Allowing the adjustment of grid column widths within subsections
    -Gap too probably
+
+-Have refreshed profile page actually fetch the profile
+   -I think I was doing a sort of "pre fetch" thing so it loads immediately.
+      -Can keep that, but if no profile data is rendering, we still need to have a backup fetch for page reloads.
+
+-Links component for toolbars should auto fill if PART of selected/highlighted text has a link
+   -In which case the link should be "extended" to the text without the link if it is applied
+      -But not two separate leaves, unless other styling requires it.

@@ -1,4 +1,4 @@
-.toolbarFlexWrapper {
+.toolbarFlexWrapper, .toolbarButtonGroup {
   display: flex;
   align-items: center;
   gap: var(--gap-toolbar);
@@ -158,19 +158,32 @@
   grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
   gap: 0.75rem;
 }
-.linkDropdownContainer {
+
+.linkInputWrapper {
   position: absolute;
 
   margin-top: 6rem;
   display: flex;
 
   padding: 1rem;
+  gap: 0.5rem;
 
   border: var(--border-main);
   border-top: none;
   border-radius: 0 0 var(--border-radius-main) var(--border-radius-main);
   background: var(--background-toolbar);
+
 }
+.linkInput {
+  composes: inputMain from global;
+  width: 20rem;
+}
+
+.linkButton {
+  composes: buttonMain from global;
+  
+}
+
 .textFormatDropdownContainer {
   position: relative;
 
@@ -182,6 +195,7 @@
 .markButton[aria-pressed="true"],
 .listButton[aria-pressed="true"],
 .linkButton[aria-pressed="true"],
+.toolbarButton[aria-pressed="true"],
 .borderButton[aria-pressed="true"], 
 .indentButton[aria-pressed="true"],
 .outdentButton[aria-pressed="true"] {

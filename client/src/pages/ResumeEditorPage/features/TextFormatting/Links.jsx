@@ -1,10 +1,14 @@
 import React, { useEffect, useState, useCallback } from "react";
+
 import useClickOutside from "@/hooks/useClickOutside";
 import { getActiveMark, setLink } from "@/features/Slate/helpers/marks";
-import styles from "./TextFormatting.module.css";
-import { FaLink } from "react-icons/fa6";
 
-const Links = ({ editor, selection }) => {
+import { FaLink, FaPlus } from "react-icons/fa6";
+import { FaTimes } from "react-icons/fa";
+
+import defaultStyles from "./TextFormatting.module.css";
+
+const Links = ({ editor, selection = editor?.selection, styles = defaultStyles }) => {
   const [linkText, setLinkText] = useState("");
 
   const normalizeLink = (value) => {
@@ -23,7 +27,8 @@ const Links = ({ editor, selection }) => {
 
   const [showLinkInput, setShowLinkInput] = useState(false);
 
-  const handleCommitLink = () => {
+  const handleCommitLink = (e) => {
+    e.preventDefault();
     const normalizedLinkText = normalizeLink(linkText);
     setLink(editor, normalizedLinkText);
     setLinkText("");
@@ -60,34 +65,49 @@ const Links = ({ editor, selection }) => {
   const dropdownRef = useClickOutside(closeDropdown, showLinkInput, true);
 
   return (
-    <div className={styles.toolbarFlexWrapper} data-toolbar-label="Link">
+    <div className={styles.toolbarButtonGroup} data-toolbar-label="Link">
       <button
+        type="button"
         aria-label="Link"
         aria-pressed={!!editor && !!getActiveMark(editor, "link")}
         aria-expanded={showLinkInput}
-        className={`buttonMain ${styles.linkButton}`}
+        className={styles.linkButton}
+        // className={`buttonMain ${styles.toolbarButton}`}
         onMouseDown={(event) => event.preventDefault()}
         onClick={handleLinkIconClick}
       >
         <FaLink />
       </button>
       {showLinkInput && (
-        <div className={styles.linkDropdownContainer} ref={dropdownRef}>
+        <div className={styles.linkInputWrapper} ref={dropdownRef}>
           <input
-            className="inputMain"
+            className={styles.linkInput}
+            // className="inputMain"
             value={linkText}
-            placeholder="Your Link Here"
+            placeholder="https://www.example.com"
             onChange={(e) => setLinkText(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleCommitLink()}
-            style={{ width: "20rem" }}
+            onKeyDown={(e) => e.key === "Enter" && handleCommitLink(e)}
           />
-            <button className="buttonMain" style={{margin: 'auto 0.5rem'}} onClick={handleCommitLink}>
-              +
-            </button>
-
-            <button className="buttonMain" onClick={handleRemoveLink}>
-              -
-            </button>
+          <button
+            type="button"
+            className={styles.linkButton}
+            // className="buttonMain"
+            onClick={handleCommitLink}
+            aria-label="Add link"
+            data-toolbar-label="Add link"
+          >
+            <FaPlus />
+          </button>
+          <button
+            type="button"
+            className={styles.linkButton}
+            // className="buttonMain"
+            onClick={handleRemoveLink}
+            aria-label="Remove link"
+            data-toolbar-label="Remove link"
+          >
+            <FaTimes />
+          </button>
         </div>
       )}
     </div>

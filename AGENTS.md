@@ -8,6 +8,10 @@ Edit code only when the user explicitly asks for an edit. â€œMake the changes,â€
 
 Keep changes targeted and narrowly scoped. Prefer lean, straightforward code that is easy to read and follows modern industry standards and practices. Avoid unnecessary verbosity and complexity. Simple, straightforward, easily readable code is preferred over insignificant and inconsequential performance gains. Consider the consequences of simplification, especially likely performance regressions, downstream side effects, and long-term maintenance costs. If the task appears to require a material departure from these guidelines, explain the tradeoff and ask the user before proceeding.
 
+## Browser use
+
+Avoid using a browser by default, including headless browsers and browser automation. If browser use would be particularly helpful, briefly explain why and ask for my permission. Wait for my explicit approval before proceeding with browser use.
+
 ## Response style
 
 Keep initial responses concise, focused, and informative. Prioritize the essential information needed to answer the question and understand the reasoning behind the answer.

@@ -1,24 +1,27 @@
-import styles from './ProfileSlateField.module.css';
+import React, { useState } from "react";
 
 import { useSlate } from 'slate-react';
 
-import { toggleMark, isMarkActive } from '@/features/Slate/helpers/marks.js';
+import Links from '@/pages/ResumeEditorPage/features/TextFormatting/Links';
 
-import { FaLink } from "react-icons/fa6";
+import { toggleMark, isMarkActive, setLink } from '@/features/Slate/helpers/marks.js';
+
 import { MdFormatListBulleted } from "react-icons/md";
 import { BiRightIndent, BiLeftIndent } from "react-icons/bi";
 
-export default function ProfileFieldToolbar({ field }) {
+import styles from './ProfileSlateField.module.css';
 
+export default function ProfileFieldToolbar({ field }) {
     const editor = useSlate();
+
     return (
         <div className={styles.profileFieldToolbarContainer}>
-            <span id={`profile-field-${field.id}`} className={styles.profileFieldToolbarLabel}>{field.label}:</span>
+            <span id={`profile-field-${field.id}`} className={styles.profileFieldLabel}>{field.label}:</span>
             <div className={styles.profileFieldToolbarWrapper}>
-                <div className={styles.profileFieldToolbarButtonGroup}>
+                <div className={styles.toolbarButtonGroup}>
                     <button
                         type="button"
-                        className={styles.profileFieldToolbarButton}
+                        className={styles.toolbarButton}
                         aria-label="Bold"
                         aria-pressed={isMarkActive(editor, 'bold')}
                         onMouseDown={(event) => event.preventDefault()}
@@ -28,7 +31,7 @@ export default function ProfileFieldToolbar({ field }) {
                     </button>
                     <button
                         type="button"
-                        className={styles.profileFieldToolbarButton}
+                        className={styles.toolbarButton}
                         aria-label="Italic"
                         aria-pressed={isMarkActive(editor, 'italic')}
                         onMouseDown={(event) => event.preventDefault()}
@@ -38,7 +41,7 @@ export default function ProfileFieldToolbar({ field }) {
                     </button>
                     <button
                         type="button"
-                        className={styles.profileFieldToolbarButton}
+                        className={styles.toolbarButton}
                         aria-label="Underline"
                         aria-pressed={isMarkActive(editor, 'underline')}
                         onMouseDown={(event) => event.preventDefault()}
@@ -48,23 +51,31 @@ export default function ProfileFieldToolbar({ field }) {
                     </button>
                 </div>
                 <div className={styles.profileFieldButtonGroupSpacer}></div>
-                <div className={styles.profileFieldToolbarButtonGroup}>
-                    <button className={styles.profileFieldToolbarButton} aria-label="Add Link">
-                        <FaLink />
-                    </button>
-                </div>
-                <div className={styles.profileFieldButtonGroupSpacer}></div>
-                <div className={styles.profileFieldToolbarButtonGroup}>
-                    <button className={styles.profileFieldToolbarButton} aria-label="Bulleted List">
+                <div className={styles.toolbarButtonGroup}>
+                    <button
+                        type='button'
+                        className={styles.toolbarButton}
+                        aria-label="Bulleted List"
+                    >
                         <MdFormatListBulleted />
                     </button>
-                    <button className={styles.profileFieldToolbarButton} aria-label="Increase Indent">
+                    <button
+                        type='button'
+                        className={styles.toolbarButton}
+                        aria-label="Increase Indent"
+                    >
                         <BiRightIndent />
                     </button>
-                    <button className={styles.profileFieldToolbarButton} aria-label="Decrease Indent">
+                    <button
+                        type='button'
+                        className={styles.toolbarButton}
+                        aria-label="Decrease Indent"
+                    >
                         <BiLeftIndent />
                     </button>
                 </div>
+                <div className={styles.profileFieldButtonGroupSpacer}></div>
+                <Links editor={editor} styles={styles} />
             </div>
         </div>
     )
