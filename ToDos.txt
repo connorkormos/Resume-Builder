@@ -125,6 +125,7 @@ MEDIUM FEATURES:
       -Need to be careful not to make it too crowded though
 
 -Improved Keyboard Shortcuts
+   -Nice to have: Escape then Tab should move focus to the next field in both profile and resume editors, bypassing indentation once.
    -Ease of life, the more intuitive the better
    -Also App-Specific Hotkeys like ctrl + enter while in a field automatically adding a new field to that subsection
 

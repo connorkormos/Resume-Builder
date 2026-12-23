@@ -1,8 +1,8 @@
 import { Node } from 'slate';
-import { isList } from '../../../../../features/Slate/helpers/listTransforms.js';
+import { isList } from '@/features/Slate/helpers/listTransforms.js';
 
 export function getProfileFieldText(field) {
-    return field.value.map(block => Node.string(block)).join('\n');
+    return getContentBlocks(field.value).map(block => Node.string(block)).join('\n');
 }
 
 export function getSharedMarks(node) {

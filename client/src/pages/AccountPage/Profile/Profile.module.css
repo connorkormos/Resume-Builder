@@ -380,7 +380,9 @@ textarea.profileFormInput {
     }
 
     .profileSubsectionWrapper {
-        display: flex;
+        &:not([hidden]) {
+            display: flex;
+        }
         flex-direction: column;
         gap: 1rem;
     }

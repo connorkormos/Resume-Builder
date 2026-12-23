@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import { MdExpandMore } from "react-icons/md";
 
@@ -10,21 +10,21 @@ import styles from '../Profile.module.css';
 
 export default function ProfileSection({ section, saving, fieldChanges = {}, onFieldChange, onAddSubsection, onDeleteSection, onDeleteSubsection, openSections, setOpenSections }) {
     const isMobile = useMediaQuery('(max-width: 768px)');
+    const [hasOpened, setHasOpened] = useState(false);
 
     if (!section) {
         return null;
     }
+
+    const isOpen = openSections.includes(section.id);
 
     return (
         <div className={styles.profileSectionWrapper}>
             <div className={styles.profileSectionHeader}>
                 <h2 className={styles.profileSectionTitle}>{section.label}</h2>
                 <span className={styles.toggleSectionButton} type="button" onClick={() => {
-                    if (openSections.includes(section.id)) {
-                        setOpenSections(openSections.filter(id => id !== section.id));
-                    } else {
-                        setOpenSections([section.id]);
-                    }
+                    setHasOpened(true);
+                    setOpenSections(isOpen ? [] : [section.id]);
                 }}>
                     <MdExpandMore className={styles.toggleShowSectionButton} />
                     {/* {openSections.includes(section.id) ? 'Collapse' : 'Expand'} */}
@@ -33,9 +33,10 @@ export default function ProfileSection({ section, saving, fieldChanges = {}, onF
                     Delete {!isMobile && 'Section'}
                 </button>
             </div>
-            {openSections.includes(section.id) && (section.subsections ?? []).map((subsection, index) => {
+            {/* Keep initialized editors mounted so collapsing preserves their Slate history. */}
+            {hasOpened && (section.subsections ?? []).map((subsection, index) => {
                 return (
-                    <div key={subsection.id} className={styles.profileSubsectionWrapper}>
+                    <div key={subsection.id} className={styles.profileSubsectionWrapper} hidden={!isOpen}>
                         <div className={styles.profileSubsectionHeader}>
                             <h2>Subsection {index + 1}</h2>
                             {/* <button className={styles.deleteSubsectionButton} type="button" onClick={() => onDeleteSubsection(section.id, subsection.id, index + 1)}>
@@ -61,7 +62,7 @@ export default function ProfileSection({ section, saving, fieldChanges = {}, onF
                     </div>
                 );
             })}
-            {openSections.includes(section.id) && (
+            {isOpen && (
                 <button
                     className={styles.addSubsectionButton}
                     type="button"

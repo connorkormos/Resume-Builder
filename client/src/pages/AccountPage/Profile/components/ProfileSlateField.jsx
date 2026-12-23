@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 
 import { createEditor } from 'slate';
+import { withHistory } from 'slate-history';
 import { Slate, Editable, withReact } from 'slate-react';
 
 import { withLists } from '@/features/Slate/helpers/withLists';
@@ -22,7 +23,7 @@ const renderLeaf = (props) => (
 
 export default function ProfileSlateField({ field, value, onFieldChange }) {
     const [editor] = useState(() => {
-        const editor = withReact(withLists(createEditor()));
+        const editor = withReact(withHistory(withLists(createEditor())));
         // Keep pasted content plain until the profile supports rich formatting.
         editor.insertData = editor.insertTextData;
         return editor;
