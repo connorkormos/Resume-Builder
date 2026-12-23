@@ -4,6 +4,8 @@ import { getSharedBlockProperties, replaceResumeFieldValue } from '../src/pages/
 
 const paragraph = (...children) => ({ type: 'paragraph', children });
 const item = (...children) => ({ type: 'list-item', children });
+const bullets = (...children) => ({ type: 'unordered-list', children });
+const numbered = (...children) => ({ type: 'ordered-list', children });
 const profile = (...lines) => ({ value: lines.map(text => paragraph({ text })) });
 
 test('existing paragraphs keep their own formatting and new paragraphs share only common properties', () => {
@@ -72,4 +74,43 @@ test('mixed and nested blocks consume content once in display order', () => {
     const source = { value: tree('One', 'Two', 'Three') };
     assert.deepEqual(replaceResumeFieldValue(tree('old', 'old', 'old'), source), source.value);
     assert.deepEqual(replaceResumeFieldValue([], source), profile('One', 'Two', 'Three').value);
+});
+
+test('profile nesting survives list conversion, extra items and returns to earlier levels', () => {
+    const tree = (list, marks) => {
+        const text = value => ({ text: value, ...marks });
+        return [list(
+            item(paragraph(text('Parent')), list(
+                item(paragraph(text('Child')), list(item({ ...text('Deep'), link: 'new' }))),
+                item(text('Sibling')),
+            )),
+            item(text('Next')),
+        )];
+    };
+    const source = { value: tree(bullets, {}) };
+    const destination = [numbered(item({ text: 'Old', bold: true }))];
+    const before = structuredClone({ source, destination });
+    assert.deepEqual(replaceResumeFieldValue(destination, source), tree(numbered, { bold: true }));
+    assert.deepEqual({ source, destination }, before);
+});
+
+test('flat profile items remove template nesting while retaining each position’s formatting', () => {
+    const destination = [bullets(item(
+        paragraph({ text: 'OLD' }),
+        numbered(item({ text: 'Nested', italic: true })),
+    ))];
+    const source = { value: [numbered(item({ text: 'First' }), item({ text: 'Second' }))] };
+    assert.deepEqual(replaceResumeFieldValue(destination, source), [
+        bullets(item(paragraph({ text: 'FIRST' })), item({ text: 'Second', italic: true })),
+    ]);
+});
+
+test('children of a skipped blank item do not attach to an unrelated sibling', () => {
+    const source = { value: [bullets(
+        item({ text: 'First' }),
+        item(paragraph({ text: '' }), bullets(item({ text: 'Second' }), item({ text: 'Third' }))),
+    )] };
+    assert.deepEqual(replaceResumeFieldValue([numbered(item({ text: '' }))], source), [
+        numbered(item({ text: 'First' }), item({ text: 'Second' }), item({ text: 'Third' })),
+    ]);
 });

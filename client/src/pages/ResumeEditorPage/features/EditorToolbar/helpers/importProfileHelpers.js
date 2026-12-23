@@ -2,7 +2,7 @@ import { Node } from 'slate';
 import { isList } from '@/features/Slate/helpers/listTransforms.js';
 
 export function getProfileFieldText(field) {
-    return getContentBlocks(field.value).map(block => Node.string(block)).join('\n');
+    return getContentBlocks(field.value).map(({ block }) => Node.string(block)).join('\n');
 }
 
 export function getSharedMarks(node) {
@@ -145,50 +145,83 @@ function applyMarks(block, marks, allCaps) {
 
 const containsBlocks = block => block.children.some(child => child.children && child.type !== 'icon');
 
-function getContentBlocks(blocks) {
-    return blocks.flatMap(block => containsBlocks(block) ? getContentBlocks(block.children) : [block]);
+function getContentBlocks(blocks, list = null, item = null, parent = null) {
+    return blocks.flatMap(block => {
+        if (isList(block)) return getContentBlocks(block.children, block, null, item);
+        if (containsBlocks(block)) return getContentBlocks(block.children, list, block, parent);
+        return [{ block, item, list, parent }];
+    });
+}
+
+function getNestedList(parent, template) {
+    const { item, list } = parent;
+    if (isList(item.children.at(-1))) return item.children.at(-1);
+
+    // Slate requires a paragraph around inline content beside a nested list.
+    if (!containsBlocks(item)) {
+        item.children = [{ type: 'paragraph', children: item.children }];
+    }
+    const nested = { ...(template?.parent ? template.list : list), children: [] };
+    item.children.push(nested);
+    return nested;
+}
+
+function replaceBlock(block, incoming) {
+    const leaves = applyMarks(incoming, getSharedMarks(block), isAllCaps(block));
+    return { ...block, children: preserveBoundaryIcons(block.children, leaves) };
+}
+
+function makeExtraBlock(type, siblings) {
+    const properties = getSharedBlockProperties(siblings);
+    const marks = getSharedMarks(siblings);
+    const allCaps = isAllCaps(siblings);
+    return block => ({ type, ...properties, children: applyMarks(block, marks, allCaps) });
 }
 
 export function replaceResumeFieldValue(resumeBlocks, profileField) {
     const source = getContentBlocks(profileField.value);
-    if (!source.some(block => Node.string(block).trim())) return resumeBlocks;
+    if (!source.some(({ block }) => Node.string(block).trim())) return resumeBlocks;
 
     // Consume each incoming paragraph once, even when the destination mixes lists and paragraphs.
     let index = 0;
-    function replaceBlocks(blocks, inList, allowExtra) {
-        const result = [];
-        for (const block of blocks) {
-            const list = isList(block);
-            if (list || containsBlocks(block)) {
-                const expandList = list && allowExtra && block === blocks.at(-1);
-                const children = replaceBlocks(block.children, inList || list, expandList);
-                if (children.length) result.push({ ...block, children });
-                continue;
-            }
-
-            if (inList) {
-                while (index < source.length && !Node.string(source[index]).trim()) index++;
-            }
-            if (index === source.length) break;
-
-            const leaves = applyMarks(source[index++], getSharedMarks(block), isAllCaps(block));
-            result.push({ ...block, children: preserveBoundaryIcons(block.children, leaves) });
+    const result = [];
+    for (const block of resumeBlocks) {
+        if (index === source.length) break;
+        if (!isList(block)) {
+            result.push(replaceBlock(block, source[index++].block));
+            continue;
         }
 
-        if (allowExtra && index < source.length) {
-            const siblings = blocks.filter(block => !isList(block));
-            const properties = getSharedBlockProperties(siblings);
-            const marks = getSharedMarks(siblings);
-            const allCaps = isAllCaps(siblings);
-            const type = inList ? 'list-item' : 'paragraph';
-            for (; index < source.length; index++) {
-                const block = source[index];
-                if (inList && !Node.string(block).trim()) continue;
-                result.push({ type, ...properties, children: applyMarks(block, marks, allCaps) });
+        // Match styling in display order, then rebuild the list using profile indentation.
+        const templates = getContentBlocks([block]);
+        const list = { ...block, children: [] };
+        const parents = new Map();
+        const expand = block === resumeBlocks.at(-1);
+        let position = 0;
+        let extra;
+        while (index < source.length && (expand || position < templates.length)) {
+            const incoming = source[index++];
+            if (!Node.string(incoming.block).trim()) continue;
+            const template = templates[position++];
+            let item;
+            if (template) {
+                const content = replaceBlock(template.block, incoming.block);
+                item = template.item ? { ...template.item, children: [content] } : content;
+            } else {
+                extra ??= makeExtraBlock('list-item', templates.map(({ item, block }) => item ?? block));
+                item = extra(incoming.block);
             }
+            const parent = parents.get(incoming.parent);
+            const destination = parent ? getNestedList(parent, template) : list;
+            destination.children.push(item);
+            if (incoming.item) parents.set(incoming.item, { item, list: destination });
         }
-        return result;
+        if (list.children.length) result.push(list);
     }
 
-    return replaceBlocks(resumeBlocks, false, true);
+    if (index < source.length) {
+        const extra = makeExtraBlock('paragraph', resumeBlocks.filter(block => !isList(block)));
+        for (const { block } of source.slice(index)) result.push(extra(block));
+    }
+    return result;
 }
