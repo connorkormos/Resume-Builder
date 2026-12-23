@@ -15,7 +15,7 @@ import styles from './TextFormatting.module.css';
 
 const FontSize = ({
    editor,
-   selection,
+   activeEditorChildren,
    containers,
    context,
    activeSectionId,
@@ -55,7 +55,7 @@ const FontSize = ({
    const [fontSizeInputValue, setFontSizeInputValue] = useState(getResumeFontSize());
 
    useEffect(() => {
-      if (editor && selection && activeEditorId && hasEditorAncestry) {
+      if (editor && activeEditorChildren && activeEditorId && hasEditorAncestry) {
          setFontSizeInputValue(getCascadedFontSize({
             ...context.styling,
             // Keep the toolbar's existing base-size parsing and fallback.
@@ -74,7 +74,7 @@ const FontSize = ({
 
       // Case 4: Default - resume only
       setFontSizeInputValue(getResumeFontSize());
-   }, [editor, selection, activeEditorId, hasEditorAncestry, context, activeSectionIds, getSectionTotalFontSize, getResumeFontSize, reduxSections]);
+   }, [editor, activeEditorChildren, activeEditorId, hasEditorAncestry, context, activeSectionIds, getSectionTotalFontSize, getResumeFontSize, reduxSections]);
 
    const setNewFontSize = (newFontSize) => {
       const parsedFontSize = (value) => {

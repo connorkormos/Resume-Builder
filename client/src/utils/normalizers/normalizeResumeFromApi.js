@@ -91,7 +91,7 @@ const normalizeResumeFromApi = (apiResume) => {
 
     activeSectionIds: [],
     activeEditorId: null,
-    activeEditorSelection: null,
+    activeEditorChildren: null,
   };
 
   const orderedContainers = [...(apiResume.containers ?? [])].sort(

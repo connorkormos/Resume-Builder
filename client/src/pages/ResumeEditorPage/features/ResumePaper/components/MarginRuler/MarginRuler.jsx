@@ -8,7 +8,7 @@ import { PaddingPreviewContext } from '@/context/PaddingPreviewContext.js';
 import { useDispatch, useSelector } from 'react-redux';
 import useMarginGeometry from '@/hooks/useMarginGeometry';
 import { resolvePageNumbers } from '@/utils/resolvePageNumbers';
-import { setActiveSectionId, setActiveEditorId, setActiveEditorSelection } from '@/store/resumeSlice';
+import { setActiveSectionId, setActiveEditorId, setActiveEditorChildren } from '@/store/resumeSlice';
 
 const MarginRuler = ({ toolbarRect, pageRef, resumePageNumber }) => {
 
@@ -122,7 +122,7 @@ const MarginRuler = ({ toolbarRect, pageRef, resumePageNumber }) => {
       const preventBlur = e.target.closest("[data-prevent-blur]");
       if (preventBlur) return;
       dispatch(setActiveEditorId(null));
-      dispatch(setActiveEditorSelection(null))
+      dispatch(setActiveEditorChildren(null))
       dispatch(setActiveSectionId(null))
    }
 

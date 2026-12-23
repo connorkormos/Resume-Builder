@@ -6,7 +6,7 @@ import {
   addSubsection,
   dndReorderSubsections,
   setActiveEditorId,
-  setActiveEditorSelection,
+  setActiveEditorChildren,
   setActiveSectionId,
   setActiveSectionIds,
 } from "@/store/resumeSlice.js";
@@ -121,7 +121,7 @@ const Section = ({ section, container, fragmentPage, index, presentation, resume
   const handleSettingsIconClick = (e) => {
     e.stopPropagation();
     dispatch(setActiveEditorId(null));
-    dispatch(setActiveEditorSelection(null));
+    dispatch(setActiveEditorChildren(null));
     dispatch(setActiveSectionId(section.id));
     setIsSettingsModalOpen(!isSettingsModalOpen);
   };
@@ -143,7 +143,7 @@ const Section = ({ section, container, fragmentPage, index, presentation, resume
     //  If clicking on the section container itself, not on a subsection or field, clear the active editor and selection to allow changes directly on the section
     if (e.target.dataset.sectionId) {
       dispatch(setActiveEditorId(null));
-      dispatch(setActiveEditorSelection([]));
+      dispatch(setActiveEditorChildren([]));
     }
   };
 

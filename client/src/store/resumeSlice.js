@@ -238,7 +238,7 @@ export const initialState = {
    },
    activeSectionIds: [],
    activeEditorId: null,
-   activeEditorSelection: null,
+   activeEditorChildren: null,
    resumeRef: null,
    // Client-only records restored alongside manual profile replacements by undo/redo.
    manualProfileMatches: {},
@@ -253,7 +253,7 @@ const resumeSlice = createSlice({
             ...initialState,
             ...action.payload,
             activeEditorId: null,
-            activeEditorSelection: null,
+            activeEditorChildren: null,
             manualProfileMatches: {},
          };
       },
@@ -263,7 +263,7 @@ const resumeSlice = createSlice({
             ...initialState,
             ...action.payload,
             activeEditorId: null,
-            activeEditorSelection: null,
+            activeEditorChildren: null,
             manualProfileMatches: {},
          };
       },
@@ -622,8 +622,8 @@ const resumeSlice = createSlice({
       },
 
       // For Slate Purposes, sets the currently selected Slate Editor due to there being many different editors on the page at once.
-      setActiveEditorSelection(state, action) {
-         state.activeEditorSelection = action.payload;
+      setActiveEditorChildren(state, action) {
+         state.activeEditorChildren = action.payload;
       },
 
       // * ---------- V
@@ -872,7 +872,7 @@ export const {
    setActiveSectionIds,
    toggleAllSectionIds,
    setActiveEditorId,
-   setActiveEditorSelection,
+   setActiveEditorChildren,
 
    setResumeId,
    setResume,

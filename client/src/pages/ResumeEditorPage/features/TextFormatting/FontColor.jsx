@@ -8,7 +8,7 @@ import { updateResume, updateSection } from "@/store/resumeSlice.js";
 
 import ColorDropdown from "./shared/ColorDropdown.jsx";
 
-const FontColor = ({ editor, selection, context, activeSectionIds }) => {
+const FontColor = ({ editor, activeEditorChildren, context, activeSectionIds }) => {
 
    const dispatch = useDispatch();
 
@@ -17,12 +17,12 @@ const FontColor = ({ editor, selection, context, activeSectionIds }) => {
    // Synchronize the swatch with the current Slate selection.
    /* eslint-disable react-hooks/set-state-in-effect */
    useEffect(() => {
-      if (!editor || !selection) return;
+      if (!editor || !activeEditorChildren) return;
       setCurrentFontColor(getCascadedColor({
          ...context.styling,
          leafStyling: { color: getActiveMark(editor, 'color') },
       }) || 'rgba(0, 0, 0, 0)');
-   }, [editor, selection, context]);
+   }, [editor, activeEditorChildren, context]);
    /* eslint-enable react-hooks/set-state-in-effect */
 
    const setNewFontColor = (newFontColor = currentFontColor) => {
@@ -51,7 +51,7 @@ const FontColor = ({ editor, selection, context, activeSectionIds }) => {
       <ColorDropdown
          text="A"
          editor={editor}
-         selection={selection}
+         activeEditorChildren={activeEditorChildren}
          currentEditorColor={currentFontColor}
          handleSetColor={setNewFontColor}
          toolbarLabel="Font Color"

@@ -23,7 +23,7 @@ const LINE_HEIGHT_STEP = 0.1;
 
 const LineHeight = ({
   editor,
-  selection,
+  activeEditorChildren,
   context,
   activeSectionId,
   activeSectionIds,
@@ -59,7 +59,7 @@ const LineHeight = ({
   );
 
   useEffect(() => {
-    if (editor && selection && activeEditorId && hasEditorAncestry) {
+    if (editor && activeEditorChildren && activeEditorId && hasEditorAncestry) {
       setLineHeightInputValue(getCascadedLineHeight({
         ...context.styling,
         leafStyling: { lineHeightOffset: getActiveMark(editor, "lineHeightOffset") ?? 0 },
@@ -82,7 +82,7 @@ const LineHeight = ({
     setLineHeightInputValue(getResumeLineHeight());
   }, [
     editor,
-    selection,
+    activeEditorChildren,
     effectiveSectionId,
     getSection,
     getContainer,

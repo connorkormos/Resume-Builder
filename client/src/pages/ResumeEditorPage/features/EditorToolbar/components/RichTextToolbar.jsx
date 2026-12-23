@@ -48,8 +48,8 @@ const RichTextToolbar = ({ editor, handlePrint }) => {
   const activeEditorId = useSelector(
     (state) => state.resume.present.activeEditorId,
   );
-  const selection = useSelector(
-    (state) => state.resume.present.activeEditorSelection,
+  const activeEditorChildren = useSelector(
+    (state) => state.resume.present.activeEditorChildren,
   );
 
   // Keep the context stable during local input edits and unrelated UI updates.
@@ -63,7 +63,7 @@ const RichTextToolbar = ({ editor, handlePrint }) => {
   const lineHeightComponent = (
     <LineHeight
       editor={editor}
-      selection={selection}
+      activeEditorChildren={activeEditorChildren}
       context={editorContext}
       activeSectionId={activeSectionId}
       activeSectionIds={activeSectionIds}
@@ -73,7 +73,7 @@ const RichTextToolbar = ({ editor, handlePrint }) => {
   const fontSizeComponent = (
     <FontSize
       editor={editor}
-      selection={selection}
+      activeEditorChildren={activeEditorChildren}
       containers={containers}
       context={editorContext}
       activeSectionId={activeSectionId}
@@ -84,13 +84,13 @@ const RichTextToolbar = ({ editor, handlePrint }) => {
   const fontColorComponent = (
     <FontColor
       editor={editor}
-      selection={selection}
+      activeEditorChildren={activeEditorChildren}
       context={editorContext}
       activeSectionIds={activeSectionIds}
     />
   );
   const highlightColorComponent = (
-    <HighlightColor editor={editor} selection={selection} />
+    <HighlightColor editor={editor} activeEditorChildren={activeEditorChildren} />
   );
   const backgroundColorComponent = (
     <BackgroundColor
@@ -100,13 +100,13 @@ const RichTextToolbar = ({ editor, handlePrint }) => {
   );
   const fontFamilyComponent = <FontFamily />;
   const marksComponent = <Marks editor={editor} />;
-  const linksComponent = <Links editor={editor} selection={selection} />;
+  const linksComponent = <Links editor={editor} activeEditorChildren={activeEditorChildren} />;
   const iconsComponent = <Icons editor={editor} />;
   const containersComponent = <Containers label="Containers:" />;
   const textAlignComponent = (
     <TextAlign
       editor={editor}
-      selection={selection}
+      activeEditorChildren={activeEditorChildren}
       activeSectionId={activeSectionId}
       activeSectionIds={activeSectionIds}
     />

@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { Range } from "slate";
 
 import useClickOutside from "@/hooks/useClickOutside";
 import { getActiveMark, setLink } from "@/features/Slate/helpers/marks";
@@ -8,8 +9,11 @@ import { FaTimes } from "react-icons/fa";
 
 import defaultStyles from "./TextFormatting.module.css";
 
-const Links = ({ editor, selection = editor?.selection, styles = defaultStyles }) => {
+const Links = ({ editor, activeEditorChildren = editor?.selection, styles = defaultStyles }) => {
   const [linkText, setLinkText] = useState("");
+  // The résumé toolbar's activeEditorChildren prop signals updates but contains editor.children.
+  const disabled = !editor?.selection || Range.isCollapsed(editor.selection);
+  const label = disabled ? "Select Text to Add Link" : "Link";
 
   const normalizeLink = (value) => {
     const trimmed = value.trim();
@@ -54,9 +58,12 @@ const Links = ({ editor, selection = editor?.selection, styles = defaultStyles }
   };
 
   useEffect(() => {
-    if (!editor) return;
+    if (disabled) {
+      setShowLinkInput(false);
+      return;
+    }
     getLink();
-  }, [editor, selection]);
+  }, [editor, activeEditorChildren, disabled]);
 
   const closeDropdown = useCallback(() => {
     setShowLinkInput(false);
@@ -65,10 +72,11 @@ const Links = ({ editor, selection = editor?.selection, styles = defaultStyles }
   const dropdownRef = useClickOutside(closeDropdown, showLinkInput, true);
 
   return (
-    <div className={styles.toolbarButtonGroup} data-toolbar-label="Link">
+    <div className={styles.toolbarButtonGroup} data-toolbar-label={label}>
       <button
         type="button"
-        aria-label="Link"
+        disabled={disabled}
+        aria-label={label}
         aria-pressed={!!editor && !!getActiveMark(editor, "link")}
         aria-expanded={showLinkInput}
         className={styles.linkButton}

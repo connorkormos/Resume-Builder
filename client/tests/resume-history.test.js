@@ -80,7 +80,7 @@ test('new edits invalidate redo; selection updates, unknown actions, and semanti
    let state = undo(reducer(start(), color('red')));
    const future = state.history.future;
    state = reducer(state, actions.setActiveEditorId('f1'));
-   state = reducer(state, actions.setActiveEditorSelection(value('selection data')));
+   state = reducer(state, actions.setActiveEditorChildren(value('selection data')));
    state = reducer(state, color('white'));
    state = reducer(state, text('Original text'));
    state = reducer(state, { type: 'user/login' });

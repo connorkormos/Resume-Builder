@@ -6,16 +6,16 @@ import ColorDropdown from './shared/ColorDropdown.jsx';
 import { PiHighlighterDuotone, PiHighlighterFill } from 'react-icons/pi';
 import { FaHighlighter } from 'react-icons/fa';
 
-const HighlightColor = ({ editor, selection }) => {
+const HighlightColor = ({ editor, activeEditorChildren }) => {
 
   const [currentEditorHighlightColor, setCurrentEditorHighlightColor] = React.useState("rgba(255, 255, 255, 0.1)");
 
   React.useEffect(() => {
-    if (!editor || !selection) return;
+    if (!editor || !activeEditorChildren) return;
 
     const currentHighlightColor = getActiveMark(editor, 'highlightColor');
     currentHighlightColor && setCurrentEditorHighlightColor(currentHighlightColor);
-  }, [editor, selection])
+  }, [editor, activeEditorChildren])
 
   const setNewHighlightColor = (newHighlightColor = currentEditorHighlightColor) => {
     if (!editor) {
@@ -32,7 +32,7 @@ const HighlightColor = ({ editor, selection }) => {
       styling={{height: '5rem'}}
       // text="HC"
       editor={editor}
-      selection={selection}
+      activeEditorChildren={activeEditorChildren}
       currentEditorColor={currentEditorHighlightColor}
       handleSetColor={setNewHighlightColor}
       toolbarLabel="Highlight Color"

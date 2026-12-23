@@ -11,7 +11,7 @@ import { useSlateHistoryGrouping } from "@/hooks/useSlateHistoryGrouping.js";
 import { handleHotKey } from "@/utils/hotKeys.js";
 import {
   setActiveEditorId,
-  setActiveEditorSelection,
+  setActiveEditorChildren,
 } from "@/store/resumeSlice.js";
 
 function normalizeSavedValue(value) {
@@ -82,7 +82,7 @@ export function useResumeSlateEditor({ editorId, value, createValueAction }) {
         meta: { ...action.meta, historyGroup },
       });
     }
-    dispatch(setActiveEditorSelection([...editor.children]));
+    dispatch(setActiveEditorChildren([...editor.children]));
   }, [dispatch, editor, getHistoryGroup, createValueAction]);
 
   return {

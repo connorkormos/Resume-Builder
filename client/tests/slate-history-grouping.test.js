@@ -3,7 +3,7 @@ import test from 'node:test';
 import { configureStore } from '@reduxjs/toolkit';
 import undoable, { ActionCreators, excludeAction } from 'redux-undo';
 import { createEditor, Editor, Node, Transforms } from 'slate';
-import reducer, { updateField, updateSection, setActiveEditorSelection } from '../src/store/resumeSlice.js';
+import reducer, { updateField, updateSection, setActiveEditorChildren } from '../src/store/resumeSlice.js';
 import { createSlateHistoryGrouping, observeHistoryOperations } from '../src/features/Slate/helpers/historyGrouping.js';
 import { withIcons } from '../src/features/Slate/helpers/withIcons.js';
 import { addListItem } from '../src/features/Slate/helpers/listBehavior.js';
@@ -24,7 +24,7 @@ async function setup(initial = '', { heading = false, nodes = value(initial) } =
     reducer: {
       resume: undoable(reducer, {
         groupBy: action => action.meta?.historyGroup ?? null,
-        filter: excludeAction([setActiveEditorSelection.type]),
+        filter: excludeAction([setActiveEditorChildren.type]),
       }),
     },
     preloadedState: { resume: { past: [], present: document, future: [] } },
@@ -43,7 +43,7 @@ async function setup(initial = '', { heading = false, nodes = value(initial) } =
       store.dispatch({ ...action, meta: { historyGroup } });
     }
     // The application's filtered toolbar update follows every content callback.
-    store.dispatch(setActiveEditorSelection([...editor.children]));
+    store.dispatch(setActiveEditorChildren([...editor.children]));
   };
   Transforms.select(editor, Editor.end(editor, []));
   await flush();

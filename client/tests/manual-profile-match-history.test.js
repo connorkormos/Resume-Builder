@@ -3,7 +3,7 @@ import test from 'node:test';
 import { configureStore } from '@reduxjs/toolkit';
 import undoable, { ActionCreators, excludeAction } from 'redux-undo';
 import reducer, {
-    applyManualProfileMatch, setActiveEditorId, setActiveEditorSelection,
+    applyManualProfileMatch, setActiveEditorId, setActiveEditorChildren,
     setResume, updateField, updateResume,
 } from '../src/store/resumeSlice.js';
 import { getManualProfileMatchStatus } from '../src/pages/ResumeEditorPage/features/EditorToolbar/helpers/manualProfileMatchHistory.js';
@@ -30,7 +30,7 @@ const setup = () => configureStore({
             filter: excludeAction([
                 'resume/setActiveSectionId', 'resume/setActiveSectionIds',
                 'resume/toggleAllSectionIds', 'resume/setActiveEditorId',
-                'resume/setActiveEditorSelection', 'resume/setResumePrintRef',
+                'resume/setActiveEditorChildren', 'resume/setResumePrintRef',
             ]),
         }),
     },
@@ -50,7 +50,7 @@ test('manual replacement and modal status undo/redo together in exactly one step
     store.dispatch(setActiveEditorId('f1'));
     store.dispatch(match());
     store.dispatch(setActiveEditorId(null));
-    store.dispatch(setActiveEditorSelection(value('Selection')));
+    store.dispatch(setActiveEditorChildren(value('Selection')));
     assert.equal(history(store).past.length, 1);
     assert.deepEqual(status(store), { isMatched: true, canUndo: true, canRedo: false });
     assert.deepEqual(history(store).present.fields.byId.f1.value, value('Imported'));

@@ -17,13 +17,13 @@ import {
 } from "react-icons/md";
 import TextFormatDropdown from "./shared/TextFormatDropdown.jsx";
 
-const TextAlign = ({ editor, selection, activeSectionId, activeSectionIds }) => {
+const TextAlign = ({ editor, activeEditorChildren, activeSectionId, activeSectionIds }) => {
   const dispatch = useDispatch();
   const resumeAlignment = useSelector((state) => state.resume.present?.styling?.textAlign);
-  const activeEditorSelection = useSelector((state) => state.resume.present?.activeEditorSelection)
+  const storedEditorChildren = useSelector((state) => state.resume.present?.activeEditorChildren)
   const activeEditorAlignment = editor ? getEditorAlignment(editor) : null;
-  //   const activeEditorAlignment = activeEditorSelection?.[0]?.textAlign;
-  const activeEditorChildren = activeEditorSelection?.[0]?.children;
+  //   const activeEditorAlignment = storedEditorChildren?.[0]?.textAlign;
+  const firstBlockChildren = storedEditorChildren?.[0]?.children;
   const activeSectionAlignment = useSelector((state) => state.resume.present?.sections?.byId[activeSectionId]?.styling?.textAlign)
 
   const handleSetTextAlign = (editor, alignment) => {
@@ -76,7 +76,7 @@ const TextAlign = ({ editor, selection, activeSectionId, activeSectionIds }) => 
     else if (!activeEditorAlignment && activeSectionAlignment) return handleSetAlignmentIcon(activeSectionAlignment);
     else if (activeEditorAlignment) return handleSetAlignmentIcon(activeEditorAlignment);
     else return handleSetAlignmentIcon('left');
-  }, [editor, activeEditorAlignment, activeSectionId, selection])
+  }, [editor, activeEditorAlignment, activeSectionId, activeEditorChildren])
 
   const dropdownOptions = [
     {

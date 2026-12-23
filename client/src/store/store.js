@@ -20,7 +20,7 @@ export const store = configureStore({
             "resume/setActiveSectionIds",
             "resume/toggleAllSectionIds",
             "resume/setActiveEditorId",
-            "resume/setActiveEditorSelection",
+            "resume/setActiveEditorChildren",
             "resume/setResumePrintRef",
             ]),
          ),
