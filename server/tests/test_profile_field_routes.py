@@ -79,6 +79,26 @@ class ProfileFieldRoutesTest(unittest.TestCase):
             self.assertEqual(field.profile_subsection_id, original["profileSubsectionId"])
         self.assertEqual(self.fields[2].value, document("Original"))
 
+    def test_saves_nested_lists_and_marks_unchanged(self):
+        linked_item = {"type": "list-item", "children": [
+            {"text": "See "}, {"text": "site", "link": "https://example.com"},
+        ]}
+        nested = {"type": "ordered-list", "children": [linked_item]}
+        value = [
+            *document("Introduction"),
+            {"type": "unordered-list", "children": [
+                {"type": "list-item", "children": [{"text": "First", "bold": True}]},
+                {"type": "list-item", "children": [*document("Second"), nested]},
+                {"type": "list-item", "children": [{"text": ""}]},
+            ]},
+        ]
+        field_id = self.fields[0].id
+        response = self.save([{"id": field_id, "value": value}])
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json["fields"][0]["value"], value)
+        db.session.expire_all()
+        self.assertEqual(db.session.get(Profile_Field, field_id).value, value)
+
     def test_fields_outside_target_profile_or_missing_reject_entire_batch(self):
         for field_id in [self.fields[2].id, self.fields[4].id, 99999]:
             with self.subTest(field_id=field_id):
@@ -94,8 +114,19 @@ class ProfileFieldRoutesTest(unittest.TestCase):
         valid = {"id": self.fields[0].id, "value": document("Should not save")}
         invalid_entries = [None, [], {}, valid, {"id": self.fields[1].id}]
         invalid_entries += [{"id": value, "value": document("text")} for value in [True, "1", 0, -1, 1.5]]
+        leaf = {"text": "Example"}
+        item = {"type": "list-item", "children": [leaf]}
+        bullets = {"type": "unordered-list", "children": [item]}
         invalid_values = [
             None, 1, False, "legacy text", {}, [None], [{}],
+            [item],
+            [{"type": "unknown", "children": [leaf]}],
+            [{"type": "paragraph", "children": [bullets]}],
+            [{"type": "paragraph", "children": [{**leaf, "children": []}]}],
+            [{"type": "ordered-list", "children": [leaf]}],
+            [{"type": "unordered-list", "children": [bullets]}],
+            [{"type": "unordered-list", "children": [{**item, "children": [item]}]}],
+            [{"type": "unordered-list", "children": [{**item, "children": [leaf, bullets]}]}],
             [{"type": "paragraph", "children": []}],
             [{"type": "paragraph", "children": [None]}],
             document(123),

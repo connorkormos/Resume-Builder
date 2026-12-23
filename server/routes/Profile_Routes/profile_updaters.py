@@ -5,20 +5,44 @@ from werkzeug.exceptions import BadRequest, Forbidden, NotFound, Unauthorized
 
 from models import Profile_Field, Profile_Section, Profile_Subsection
 
+_LIST_TYPES = ("ordered-list", "unordered-list")
+_BLOCK_TYPES = ("paragraph", *_LIST_TYPES)
+
 
 def validate_profile_field_value(value):
-    """Accept empty fields or Slate blocks with text leaves."""
+    """Accept empty fields or Slate paragraphs and lists."""
     if not isinstance(value, list):
         raise BadRequest(description="Each field value must be an array.")
     for block in value:
-        if not isinstance(block, dict) or not isinstance(block.get("type"), str):
-            raise BadRequest(description="Each field block must have a string type.")
-        children = block.get("children")
-        if not isinstance(children, list) or not children:
-            raise BadRequest(description="Each field block must have a non-empty children array.")
-        for leaf in children:
-            if not isinstance(leaf, dict) or not isinstance(leaf.get("text"), str):
-                raise BadRequest(description="Each text node must contain a string.")
+        _validate_profile_block(block, _BLOCK_TYPES)
+
+
+def _validate_profile_block(block, allowed_types):
+    if not isinstance(block, dict) or block.get("type") not in allowed_types or "text" in block:
+        raise BadRequest(description="Invalid block type or nesting in profile field.")
+
+    children = block.get("children")
+    if not isinstance(children, list) or not children:
+        raise BadRequest(description="Each field block must have a non-empty children array.")
+
+    if block["type"] in _LIST_TYPES:
+        for child in children:
+            _validate_profile_block(child, ("list-item",))
+        return
+
+    # As in withLists, items containing nested lists wrap their text in paragraphs.
+    if block["type"] == "list-item" and any(
+        isinstance(child, dict) and "children" in child for child in children
+    ):
+        for child in children:
+            _validate_profile_block(child, _BLOCK_TYPES)
+        return
+
+    for leaf in children:
+        if not isinstance(leaf, dict) or not isinstance(leaf.get("text"), str):
+            raise BadRequest(description="Each text node must contain a string.")
+        if "children" in leaf or "type" in leaf:
+            raise BadRequest(description="Text nodes cannot have children or a block type.")
 
 
 def update_profile_fields(profile, form_data):

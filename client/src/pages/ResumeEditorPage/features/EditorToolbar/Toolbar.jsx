@@ -18,6 +18,17 @@ export default function Toolbar({ handlePrint, toolbarRef }) {
 
   const [tooltip, setTooltip] = useState(null);
 
+  const handleToolbarMouseDown = (event) => {
+    setTooltip(null);
+    if (event.button !== 0 || !document.activeElement?.matches('[data-slate-editor="true"]')) return;
+
+    // The line-height input is inside a button, and portal events also bubble here.
+    const control = event.target.closest("button, input, textarea, select");
+    if (control?.matches("button:not([data-allow-focus])") && event.currentTarget.contains(control)) {
+      event.preventDefault();
+    }
+  };
+
   const showTooltip = (event) => {
     const control =
       event.target.closest('button, input, a, [contenteditable="true"]') ??
@@ -53,7 +64,7 @@ export default function Toolbar({ handlePrint, toolbarRef }) {
         onMouseLeave={() => setTooltip(null)}
         onFocus={showTooltip}
         onBlur={() => setTooltip(null)}
-        onMouseDown={() => setTooltip(null)}
+        onMouseDown={handleToolbarMouseDown}
         onKeyDown={(event) => event.key === "Escape" && setTooltip(null)}
       >
         {tooltip &&

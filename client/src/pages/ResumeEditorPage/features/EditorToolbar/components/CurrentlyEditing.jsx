@@ -69,6 +69,7 @@ const CurrentlyEditing = () => {
    return (
       <button
          data-toolbar-label="Edit Full Resume"
+         data-allow-focus="true"
          className={`buttonMain ${styles.currentlyEditingButton}`}
          onClick={() => clearToolbarSelection()}
       >
