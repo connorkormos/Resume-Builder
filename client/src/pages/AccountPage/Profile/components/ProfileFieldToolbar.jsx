@@ -1,12 +1,14 @@
-import React, { useState } from "react";
+import React from "react";
 
+import { Editor } from 'slate';
 import { useSlate } from 'slate-react';
 
 import Links from '@/pages/ResumeEditorPage/features/TextFormatting/Links';
 
 import { toggleMark, isMarkActive } from '@/features/Slate/helpers/marks.js';
 import { isBlockActive } from "@/features/Slate/helpers/blocks";
-import { toggleList } from "@/features/Slate/helpers/listBehavior";
+import { indentList, outdentList, toggleList } from "@/features/Slate/helpers/listBehavior";
+import { isListItem } from "@/features/Slate/helpers/listTransforms";
 
 import { MdFormatListBulleted } from "react-icons/md";
 import { BiRightIndent, BiLeftIndent } from "react-icons/bi";
@@ -15,6 +17,11 @@ import styles from './ProfileSlateField.module.css';
 
 export default function ProfileFieldToolbar({ field }) {
     const editor = useSlate();
+
+    const changeListIndent = (action) => {
+        const [item] = Editor.nodes(editor, { match: isListItem, mode: 'lowest' });
+        if (item) action(editor, item);
+    };
 
     return (
         <div className={styles.profileFieldToolbarContainer}>
@@ -68,6 +75,8 @@ export default function ProfileFieldToolbar({ field }) {
                         type='button'
                         className={styles.toolbarButton}
                         aria-label="Increase Indent"
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => changeListIndent(indentList)}
                     >
                         <BiRightIndent />
                     </button>
@@ -75,6 +84,8 @@ export default function ProfileFieldToolbar({ field }) {
                         type='button'
                         className={styles.toolbarButton}
                         aria-label="Decrease Indent"
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => changeListIndent(outdentList)}
                     >
                         <BiLeftIndent />
                     </button>
