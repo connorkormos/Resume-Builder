@@ -6,6 +6,7 @@ import { createEditor } from 'slate';
 import { Slate, Editable, withReact } from 'slate-react';
 
 import styles from './ProfileSlateField.module.css';
+import ProfileFieldToolbar from './ProfileFieldToolbar';
 
 const renderElement = (props) => (
     <RenderElement {...props} type={props.element.type} />
@@ -29,7 +30,7 @@ export default function ProfileSlateField({ field, value, onFieldChange }) {
 
     return (
         <div className={styles.profileSlateFieldContainer}>
-            <span id={`profile-field-${field.id}`}>{field.label}:</span>
+            <ProfileFieldToolbar field={field} />
             <Slate
                 editor={editor}
                 initialValue={initialValue}

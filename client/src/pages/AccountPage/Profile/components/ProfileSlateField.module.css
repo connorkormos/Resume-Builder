@@ -1,16 +1,100 @@
 .profileSlateFieldContainer {
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
+    border: 1px solid var(--account-background-brightest);
+    border-radius: var(--border-radius-main);
+
 }
 
 .editor {
-    padding: 0.25rem 0.5rem;
-    border-radius: 0.25rem;
-    background-color: #f5f5f5;
+    padding: 0.5rem 1rem;
+    border-radius: 0 0 var(--border-radius-main) var(--border-radius-main);
+    background-color: #c9c9c9;
     color: black;
 }
 
 .editor p {
     margin: 0;
+}
+
+.profileFieldToolbarContainer {
+    width: 100%;
+    padding: 0.5rem 1rem;
+
+    height: max-content;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    border-radius: 0.25rem 0.25rem 0 0;
+    /* background-color: #e0e0e0; */
+    /* background-color: var(--background-main); */
+    /* border: 1px solid var(--account-background-brighter); */
+    background-color: var(--account-background-bright);
+
+    border-bottom: 2px solid var(--account-background-brighter);
+
+    .profileFieldToolbarLabel {
+        /* color: var(--background-main); */
+        font-weight: 400;
+    }
+    
+    .profileFieldToolbarWrapper {
+        width: max-content;
+        /* width: 100%; */
+        display: flex;
+        gap: 0.75rem;
+        justify-content: space-between;
+        align-items: center;
+
+        .profileFieldButtonGroupSpacer {
+            height: 1.5rem;
+            width: 2px;
+            background-color: var(--account-background-brightest);
+        }
+
+
+        .profileFieldToolbarButtonGroup {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .profileFieldToolbarButton {
+            height: 1.5rem;
+            width: 1.5rem;
+            /* padding: 0.175rem 0.5rem; */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            /* background-color: #8f8f8f; */
+            background-color: var(--account-background-brighter);
+            /* background-color: var(--background-toolbar); */
+            border: 1px solid var(--account-background-brightest);
+            /* border: var(--border-toolbar-button); */
+            /* border: none; */
+            border-radius: var(--border-radius-main);
+            cursor: pointer;
+
+            &:hover {
+                /* background-color: */
+                filter: brightness(150%);
+            }
+
+            &:hover::after {
+                filter: brightness(1);
+                content: attr(aria-label);
+
+                position: absolute;
+                width: max-content;
+                background-color: var(--account-background-brighter);
+                border: 1px solid var(--account-background-brightest);
+                border-radius: var(--border-radius-main);
+
+                padding: 0.25rem 0.5rem;
+                font-size: 0.75rem;
+                transform: translateY(-125%);
+            }
+        }
+    }
 }

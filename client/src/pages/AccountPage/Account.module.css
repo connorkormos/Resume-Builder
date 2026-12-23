@@ -1,6 +1,12 @@
 .accountContainer {
    --border-color-main: color-mix(var(--bootstrap-purple), black 70%);
    --border-color-bright: color-mix(var(--bootstrap-purple), black 50%);
+   --account-background-main: color-mix(in srgb, var(--bootstrap-purple), #000000 90%);
+   --account-background-secondary: color-mix(in srgb, var(--bootstrap-purple), black 87.5%);
+   --account-background-bright: color-mix(in srgb, var(--bootstrap-purple), black 80%);
+   --account-background-brighter: color-mix(in srgb, var(--bootstrap-purple), black 70%);
+   --account-background-brightest: color-mix(in srgb, var(--bootstrap-purple), black 50%);
+
 
    min-height: 100dvh;
    height: max(fit-content, 100dvh);
@@ -9,7 +15,8 @@
    display: flex;
 
    color: var(--color-main);
-   background: color-mix(in srgb, var(--bootstrap-purple), #000000 90%);
+   /* background: color-mix(in srgb, var(--bootstrap-purple), #000000 90%); */
+   background: var(--account-background-main);
 }
 
 .accountSideBar,
@@ -28,8 +35,8 @@
    gap: 2.5rem;
    padding: 2.5rem 2rem;
 
-   background: color-mix(in srgb, var(--bootstrap-purple), black 87.5%);
    border-right: 1px solid var(--border-color-main);
+   background: var(--account-background-secondary);
 
    .sideBarRow {
       font-size: 1.5rem;
