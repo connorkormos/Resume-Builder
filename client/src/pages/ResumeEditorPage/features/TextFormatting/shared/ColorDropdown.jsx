@@ -1,4 +1,6 @@
-import React, { useState, useCallback } from 'react';
+import { useState } from 'react';
+import { ReactEditor } from 'slate-react';
+import { useSavedSelection } from '@/features/Slate/hooks/useSavedSelection';
 import useClickOutside from '@/hooks/useClickOutside';
 import { useSelector } from 'react-redux';
 
@@ -7,11 +9,30 @@ import { BASE_COLORS } from '@/lib/baseColors';
 
 import styles from "../TextFormatting.module.css";
 
-const ColorDropdown = ({ currentEditorColor, text=false, handleSetColor, toolbarLabel="" }) => {
+const ColorDropdown = ({ editor, currentEditorColor, text=false, handleSetColor, toolbarLabel="" }) => {
 
   const usedColors = useSelector(selectUsedResumeColors);
 
   const [isOpen, setIsOpen] = useState(false);
+  const { saveSelection, restoreSelection, clearSelection } = useSavedSelection(editor);
+
+  const closeDropdown = () => {
+    clearSelection();
+    setIsOpen(false);
+  };
+
+  const toggleDropdown = () => {
+    if (isOpen) return closeDropdown();
+    if (editor) saveSelection();
+    setIsOpen(true);
+  };
+
+  const applyColor = (color) => {
+    if (editor && !restoreSelection()) return closeDropdown();
+    handleSetColor(color);
+    closeDropdown();
+    if (editor) ReactEditor.focus(editor);
+  };
 
   const handleCustomColor = (event) => {
     const hex = event.target.value;
@@ -20,21 +41,16 @@ const ColorDropdown = ({ currentEditorColor, text=false, handleSetColor, toolbar
     const g = parseInt(hex.slice(3, 5), 16);
     const b = parseInt(hex.slice(5, 7), 16);
 
-    handleSetColor(`rgba(${r}, ${g}, ${b}, 1)`);
-    setIsOpen(false);
+    applyColor(`rgba(${r}, ${g}, ${b}, 1)`);
   };
 
   const textFormatButtonStyling = { fontWeight: 'bold', boxShadow: `0 -0.35vh 0 ${currentEditorColor} inset` }
-
-  const closeDropdown = useCallback(() => {
-    setIsOpen(false);
-  }, []);
 
   const dropdownRef = useClickOutside(closeDropdown, isOpen);
 
   return (
     <div className={styles.colorDropdownContainer}  ref={dropdownRef} data-toolbar-label={toolbarLabel}>
-      <button className='buttonMain' style={{...textFormatButtonStyling}} onClick={() => setIsOpen(o => !o)}>{text}</button>
+      <button className='buttonMain' style={{...textFormatButtonStyling}} onClick={toggleDropdown}>{text}</button>
 
 
       {isOpen && (
@@ -44,10 +60,7 @@ const ColorDropdown = ({ currentEditorColor, text=false, handleSetColor, toolbar
               key={index}
               className={styles.colorSwatch}
               style={{ backgroundColor: color }}
-              onClick={() => {
-                handleSetColor(color);
-                setIsOpen(false);
-              }}
+              onClick={() => applyColor(color)}
             />
           ))}
           <span className={styles.customColorButton}>Colors In Use</span>
@@ -56,10 +69,7 @@ const ColorDropdown = ({ currentEditorColor, text=false, handleSetColor, toolbar
                 key={index}
                 className={styles.colorSwatch}
                 style={{ backgroundColor: color }}
-                onClick={() => {
-                  handleSetColor(color);
-                  setIsOpen(false);
-                }}
+                onClick={() => applyColor(color)}
               />
             ))}
 

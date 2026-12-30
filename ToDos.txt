@@ -91,6 +91,14 @@ SMALL BUGS:
 
 -Settings modal doesn't show over second resume paper
 
+-Highlighting all text in a field with icons prevents text alignment from being applied.
+   -At lease with icons at the start of the field.
+
+-Font Size Input does not readjust to proper value if a field/editor font size change is undone and then redone.
+   -The undo changes the input back to the old value (correct behavior), but the input stays at that old value even after redoing the font size change (incorrect behavior).
+
+-Line Hight button styling smushes the icon and the text together.
+
 OTHER BUGS:
 
 -Session Cookie storage in incognito sites doesn't works 

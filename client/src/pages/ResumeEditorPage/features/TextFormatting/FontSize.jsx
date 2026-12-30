@@ -1,4 +1,6 @@
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useSavedSelection } from "@/features/Slate/hooks/useSavedSelection";
+import { ReactEditor } from "slate-react";
 import React, { useEffect, useState, useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -23,6 +25,10 @@ const FontSize = ({
    resumeStyling
 }) => {
    const isMobile = useMediaQuery("(max-width: 768px)");
+   const { saveSelection, restoreSelection, clearSelection } = useSavedSelection(editor);
+   const saveInputSelection = () => {
+      if (editor?.selection) saveSelection();
+   };
 
    const dispatch = useDispatch();
    const reduxSections = useSelector(state => state.resume.present.sections);
@@ -114,7 +120,9 @@ const FontSize = ({
                - (sectionStyling?.fontSizeOffset ?? 0)
                - (subsectionStyling?.fontSizeOffset ?? 0)
                - (fieldStyling?.fontSizeOffset ?? 0);
+            if (!restoreSelection()) return;
             setFontSizeOffset(editor, leafOffset);
+            ReactEditor.focus(editor);
          }
          setFontSizeInputValue(targetFontSize);
          return;
@@ -174,6 +182,9 @@ const FontSize = ({
             step='any'
             inputMode='decimal'
             value={fontSizeInputValue}
+            onPointerDown={saveInputSelection}
+            onFocus={saveInputSelection}
+            onBlur={clearSelection}
             onChange={(e) => setFontSizeInputValue(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && setNewFontSize(fontSizeInputValue)}
             style={!isMobile ? { width: '4rem' } : undefined}

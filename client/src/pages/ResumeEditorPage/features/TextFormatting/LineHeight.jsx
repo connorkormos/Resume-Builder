@@ -1,4 +1,6 @@
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useSavedSelection } from "@/features/Slate/hooks/useSavedSelection";
+import { ReactEditor } from "slate-react";
 import React, { useEffect, useState, useCallback } from "react";
 
 import { useDispatch, useSelector } from "react-redux";
@@ -30,6 +32,7 @@ const LineHeight = ({
   resumeStyling,
 }) => {
   const isMobile = useMediaQuery("(max-width: 768px)");
+  const { saveSelection, restoreSelection, clearSelection } = useSavedSelection(editor);
   const dispatch = useDispatch();
   const reduxSections = useSelector((state) => state.resume.present.sections);
   const reduxContainers = useSelector((state) => state.resume.present.containers);
@@ -126,7 +129,9 @@ const LineHeight = ({
         const offsetChange = newLineHeight === "increment" ? LINE_HEIGHT_STEP : -LINE_HEIGHT_STEP;
         setLineHeightOffset(editor, roundParseFloat(currentLeafOffset + offsetChange));
       } else {
+        if (!restoreSelection()) return;
         setLineHeightOffset(editor, roundParseFloat(targetLineHeight - inheritedLineHeight));
+        ReactEditor.focus(editor);
       }
       setLineHeightInputValue(targetLineHeight);
       return;
@@ -190,6 +195,15 @@ const LineHeight = ({
     }
   };
 
+  const saveInputSelection = () => {
+    if (editor?.selection) saveSelection();
+  };
+  const selectionHandlers = {
+    onPointerDown: saveInputSelection,
+    onFocus: saveInputSelection,
+    onBlur: clearSelection,
+  };
+
   return (
     <div className={`${styles.toolbarFlexWrapper} ${styles.incrementDecrementToolbarWrapper}`} data-toolbar-label="Line Height">
       <button
@@ -201,6 +215,7 @@ const LineHeight = ({
       </button>
       {isMobile ? (
         <input
+          {...selectionHandlers}
           className="inputMain"
           type="number"
           step="0.01"
@@ -223,6 +238,7 @@ const LineHeight = ({
             }}
           />
           <input
+            {...selectionHandlers}
             className="inputMain"
             type="number"
             step="0.01"
