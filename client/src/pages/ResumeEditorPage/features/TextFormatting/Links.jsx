@@ -1,7 +1,10 @@
-import React, { useEffect, useState, useCallback } from "react";
+import { useState } from "react";
 import { Range } from "slate";
+import { ReactEditor } from "slate-react";
 
 import useClickOutside from "@/hooks/useClickOutside";
+import { useSavedSelection } from "@/features/Slate/hooks/useSavedSelection";
+import { expandLinkSelection, getSelectedLinks } from "@/features/Slate/helpers/linkHelpers";
 import { getActiveMark, setLink } from "@/features/Slate/helpers/marks";
 
 import { FaLink, FaPlus } from "react-icons/fa6";
@@ -9,9 +12,14 @@ import { FaTimes } from "react-icons/fa";
 
 import defaultStyles from "./TextFormatting.module.css";
 
-const Links = ({ editor, activeEditorChildren = editor?.selection, styles = defaultStyles }) => {
+const Links = ({ editor, styles = defaultStyles }) => {
+  const { saveSelection, getSavedSelection, restoreSelection, clearSelection } = useSavedSelection(editor);
+  const [dropdown, setDropdown] = useState(null);
   const [linkText, setLinkText] = useState("");
-  // The résumé toolbar's activeEditorChildren prop signals updates but contains editor.children.
+  const showLinkInput = dropdown !== null;
+  if (dropdown && (dropdown.editor !== editor || dropdown.children !== editor.children)) {
+    setDropdown(null);
+  }
   const disabled = !editor?.selection || Range.isCollapsed(editor.selection);
   const label = disabled ? "Select Text to Add Link" : "Link";
 
@@ -29,50 +37,42 @@ const Links = ({ editor, activeEditorChildren = editor?.selection, styles = defa
     return `https://${trimmed}`;
   };
 
-  const [showLinkInput, setShowLinkInput] = useState(false);
+  const closeDropdown = () => {
+    clearSelection();
+    setDropdown(null);
+  };
+
+  const dropdownRef = useClickOutside(closeDropdown, showLinkInput);
+
+  const handleLinkIconClick = () => {
+    if (showLinkInput) return closeDropdown();
+    if (disabled) return;
+    saveSelection();
+    const links = getSelectedLinks(editor);
+    setDropdown({ editor, children: editor.children, multipleLinks: links.length > 1 });
+    setLinkText(links.length === 1 ? links[0] : "");
+  };
+
+  const applyLink = (link) => {
+    const selection = getSavedSelection();
+    if (!selection) return closeDropdown();
+
+    // Unlink only the highlighted text, even when the selection cuts through a link.
+    const target = link ? expandLinkSelection(editor, selection) : selection;
+    if (!restoreSelection(target)) return closeDropdown();
+    setLink(editor, link);
+    closeDropdown();
+    ReactEditor.focus(editor);
+  };
 
   const handleCommitLink = (e) => {
     e.preventDefault();
-    const normalizedLinkText = normalizeLink(linkText);
-    setLink(editor, normalizedLinkText);
-    setLinkText("");
-    setShowLinkInput(false);
+    const url = normalizeLink(linkText);
+    if (url) applyLink(url);
   };
-
-  const handleRemoveLink = () => {
-    setLink(editor, false);
-    setLinkText("");
-    setShowLinkInput(false);
-  };
-
-  const getLink = () => {
-    const currentLink = getActiveMark(editor, "link");
-    if (currentLink) setLinkText(currentLink);
-    else setLinkText("");
-  };
-
-  const handleLinkIconClick = () => {
-    if (!editor) return;
-    getLink();
-    setShowLinkInput(!showLinkInput);
-  };
-
-  useEffect(() => {
-    if (disabled) {
-      setShowLinkInput(false);
-      return;
-    }
-    getLink();
-  }, [editor, activeEditorChildren, disabled]);
-
-  const closeDropdown = useCallback(() => {
-    setShowLinkInput(false);
-  }, []);
-
-  const dropdownRef = useClickOutside(closeDropdown, showLinkInput, true);
 
   return (
-    <div className={styles.toolbarButtonGroup} data-toolbar-label={label}>
+    <div ref={dropdownRef} className={styles.toolbarButtonGroup} data-toolbar-label={label}>
       <button
         type="button"
         disabled={disabled}
@@ -87,12 +87,12 @@ const Links = ({ editor, activeEditorChildren = editor?.selection, styles = defa
         <FaLink />
       </button>
       {showLinkInput && (
-        <div className={styles.linkInputWrapper} ref={dropdownRef}>
+        <div className={styles.linkInputWrapper}>
           <input
             className={styles.linkInput}
             // className="inputMain"
             value={linkText}
-            placeholder="https://www.example.com"
+            placeholder={dropdown.multipleLinks ? "Multiple links selected" : "https://www.example.com"}
             onChange={(e) => setLinkText(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleCommitLink(e)}
           />
@@ -110,7 +110,7 @@ const Links = ({ editor, activeEditorChildren = editor?.selection, styles = defa
             type="button"
             className={styles.linkButton}
             // className="buttonMain"
-            onClick={handleRemoveLink}
+            onClick={() => applyLink(false)}
             aria-label="Remove link"
             data-toolbar-label="Remove link"
           >
