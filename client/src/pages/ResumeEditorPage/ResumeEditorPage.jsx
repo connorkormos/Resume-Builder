@@ -4,14 +4,14 @@ import { useSelector, useDispatch } from 'react-redux';
 import { useLocation, useParams } from 'react-router-dom';
 import { ActionCreators as UndoActionCreators } from "redux-undo";
 
-import { dndReorderSections, toggleAllSectionIds, setResume, setActiveEditorId, setActiveSectionId } from '@/store/resumeSlice.js';
+import { dndReorderSections, setResume, setActiveEditorId, setActiveSectionId } from '@/store/resumeSlice.js';
 
 import { useElementRect } from '@/hooks/useElementRect.js';
 import { useMediaQuery } from '@/hooks/useMediaQuery.js';
 import { resolveResumePresentation } from '@/utils/resumePresentation.js';
 import { getResumePageCount } from '@/utils/getResumePageCount.js';
-import { handleGlobalHotKey } from '@/utils/hotKeys';
-import { getResumeFromApi, addContainerToApi } from '@/services/resumeServices';
+import { useHotKeys } from '@/hooks/useHotKeys.js';
+import { getResumeFromApi } from '@/services/resumeServices';
 import { PaddingPreviewContext } from '@/context/PaddingPreviewContext.js';
 
 import { usePrintResume } from './hooks/usePrintResume.js';
@@ -60,34 +60,7 @@ const ResumeEditorPage = () => {
       else fetchResumeById(0)
    }, [resumeId, fetchResumeById])
 
-   useEffect(() => {
-      const onGlobalKeyDown = (event) => {
-         // Early return for general key presses
-         if (!event.ctrlKey && !event.metaKey) return;
-         const isSaveShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's';
-         const isSelectAllShortcut = (event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'a';
-
-         if (!isSaveShortcut && !isSelectAllShortcut) return;
-
-         // Ctrl + Shift + A: Select All Sections, useDispatch can't be used in the hotKeys.js util
-         if (isSelectAllShortcut) {
-            event.preventDefault();
-            event.stopPropagation();
-            dispatch(toggleAllSectionIds());
-            return;
-         }
-
-         event.preventDefault();
-         event.stopPropagation();
-         handleGlobalHotKey(reduxResume, event);
-      };
-
-      window.addEventListener('keydown', onGlobalKeyDown);
-
-      return () => {
-         window.removeEventListener('keydown', onGlobalKeyDown);
-      };
-   }, [reduxResume]);
+   useHotKeys("resume");
 
    const fullResumeRef = useRef(null);
 

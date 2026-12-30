@@ -1,6 +1,5 @@
-import React, { forwardRef, useEffect, useRef, useState, useContext } from "react";
+import React, { forwardRef, useRef, useState, useContext } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { ActionCreators as UndoActionCreators } from "redux-undo";
 
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { resolveResumePresentation } from '@/utils/resumePresentation.js';
@@ -122,27 +121,6 @@ const ResumePaper = forwardRef(function ResumePaper(props, ref) {
       ...resized,
     }));
   };
-
-  useEffect(() => {
-
-    const handleKeyDown = (e) => {
-
-      if (e.ctrlKey && e.key === "z") {
-        e.preventDefault();
-        dispatch(UndoActionCreators.undo());
-      }
-      if (e.ctrlKey && e.key === "y") {
-        e.preventDefault();
-        dispatch(UndoActionCreators.redo());
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [dispatch]);
 
   const contentPages = new Map();
   for (const id of presentation.containerIds) {

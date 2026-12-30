@@ -8,7 +8,7 @@ import { editorRegistry } from "@/lib/editorRegistry.js";
 import { withIcons } from "@/features/Slate/helpers/withIcons.js";
 import { selectOnEditorEntry } from "@/features/Slate/helpers/selectOnEditorEntry.js";
 import { useSlateHistoryGrouping } from "@/hooks/useSlateHistoryGrouping.js";
-import { handleHotKey } from "@/utils/hotKeys.js";
+import { useHotKeys } from "@/hooks/useHotKeys.js";
 import {
   setActiveEditorId,
   setActiveEditorChildren,
@@ -32,6 +32,7 @@ export function useResumeSlateEditor({ editorId, value, createValueAction }) {
     [],
   );
 
+  const handleKeyDown = useHotKeys("resume", { editor });
   const normalizedValue = useMemo(() => normalizeSavedValue(value), [value]);
 
   const {
@@ -98,7 +99,7 @@ export function useResumeSlateEditor({ editorId, value, createValueAction }) {
       onFocus: activate,
       onKeyDown(event) {
         groupHistoryKeyDown(event);
-        handleHotKey(editor, event);
+        handleKeyDown(event);
       },
     },
   };

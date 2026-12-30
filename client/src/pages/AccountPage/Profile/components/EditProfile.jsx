@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useDispatch } from 'react-redux';
 import { Link, useOutletContext } from 'react-router-dom';
 
 import { getAvailableProfileSectionsFromApi, addProfileSectionToApi, addProfileSubsectionToApi, deleteProfileSectionFromApi, deleteProfileSubsectionFromApi, updateProfileFieldsInApi } from '@/services/profileServices';
 import { updateProfile } from '@/store/userSlice';
 
+import { useHotKeys } from '@/hooks/useHotKeys.js';
 import ProfileSection from './ProfileSection';
 import styles from '../Profile.module.css';
 
@@ -18,6 +19,10 @@ export default function EditProfile() {
 
 function ProfileEditor({ initialProfile }) {
     const dispatch = useDispatch();
+    const formRef = useRef(null);
+
+    useHotKeys('profile', { formRef });
+
     const [profile, setProfile] = useState(initialProfile);
     const [title, setTitle] = useState(initialProfile.title ?? '');
     const [saving, setSaving] = useState(false);
@@ -178,7 +183,7 @@ function ProfileEditor({ initialProfile }) {
                 </div>
             )}
             <h2 className={styles.profileHeading}>Edit Profile</h2>
-            <form className={styles.editProfileForm} onSubmit={saveChanges}>
+            <form ref={formRef} className={styles.editProfileForm} onSubmit={saveChanges}>
                 <div className={styles.editProfileFormGroup}>
                     <label className={styles.profileFormLabel} htmlFor="profile-title"><h2>Profile Title:</h2></label>
                     <input

@@ -4,6 +4,7 @@ import { createEditor } from 'slate';
 import { withHistory } from 'slate-history';
 import { Slate, Editable, withReact } from 'slate-react';
 
+import { useHotKeys } from '@/hooks/useHotKeys.js';
 import { withLists } from '@/features/Slate/helpers/withLists';
 
 import RenderElement from '@/features/Slate/RenderElement.jsx';
@@ -28,6 +29,7 @@ export default function ProfileSlateField({ field, value, onFieldChange }) {
         editor.insertData = editor.insertTextData;
         return editor;
     });
+    const handleKeyDown = useHotKeys('profile', { editor });
     const [initialValue] = useState(() => value.length
         ? structuredClone(value)
         : [{ type: 'paragraph', children: [{ text: '' }] }]
@@ -42,6 +44,7 @@ export default function ProfileSlateField({ field, value, onFieldChange }) {
             >
             <ProfileFieldToolbar field={field} />
                 <Editable
+                    onKeyDown={handleKeyDown}
                     aria-labelledby={`profile-field-${field.id}`}
                     className={styles.editor}
                     placeholder={field.label}
