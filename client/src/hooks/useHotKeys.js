@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useStore } from "react-redux";
 import { ActionCreators as UndoActionCreators } from "redux-undo";
-import { Editor } from "slate";
+import { Editor, Range } from "slate";
 
 import { saveResumeToApi } from "@/services/resumeServices.js";
 import { toggleAllSectionIds } from "@/store/resumeSlice.js";
@@ -66,17 +66,28 @@ const handleListItemHotKey = (editor, event) => {
   const [listItemEntry] = Editor.nodes(editor, { match: isListItem, mode: "lowest" });
   if (!listItemEntry) return;
 
+  const [item, path] = listItemEntry;
+  const { key } = event;
+  const collapsed = Range.isCollapsed(editor.selection);
+  if (key === "Backspace" && (!collapsed || !Editor.isStart(editor, editor.selection.anchor, path))) return;
+
   event.preventDefault();
   event.stopPropagation();
-  if (event.key === "Enter") addListItem(editor, listItemEntry);
-  else if (event.shiftKey) outdentList(editor, listItemEntry);
-  else indentList(editor, listItemEntry);
+  if (key === "Enter") {
+    // An item can retain its paragraph wrapper after its nested list is removed.
+    const [first] = item.children;
+    const content = item.children.length === 1 && first.type === "paragraph" ? first : item;
+    if (!collapsed || !Editor.isEmpty(editor, content)) return addListItem(editor, listItemEntry);
+  }
+
+  if (key === "Tab" && !event.shiftKey) return indentList(editor, listItemEntry);
+  outdentList(editor, listItemEntry);
 };
 
 const handleSlateHotKey = (editor, event, editorType) => {
   if (!editor?.selection || event.defaultPrevented || event.nativeEvent?.isComposing) return;
 
-  if (!event.ctrlKey && !event.metaKey && !event.altKey && (event.key === "Enter" || event.key === "Tab")) {
+  if (!event.ctrlKey && !event.metaKey && !event.altKey && ["Enter", "Tab", "Backspace"].includes(event.key)) {
     return handleListItemHotKey(editor, event);
   }
 

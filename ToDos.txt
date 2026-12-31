@@ -1,17 +1,12 @@
-Merry Christmas!
-
 !--------------------!
    WHERE I LEFT OFF
 !--------------------!
 
--Updated server side logic to support Slate JSON Profile_Field values
--Created initial client side ProfileSlateField components
--Updated profile field to resume field matching logic
--Profile Field Slate blocks now replace Resume Field Slate blocks.
-
+-Redid hotkeys via useHotKeys hook.
 
 NEXT UP:
--Creation of the mini toolbar in the profile field editor, on a field by field basis.
+-Add additional hotkey functionality
+-Verify that profile field toolbar is fully functional.
 
 PREVIOUSLY:
 
@@ -19,7 +14,7 @@ PREVIOUSLY:
    -Regardless of section type, which can be easily derived
    -Skills section is the only exception, with incremented labels "Skill 1, Skill 2, etc"
    -"Custom Field" is excluded from "fuzzy matching" in either direction
-   -NEED TO UPDATE THE FOLLOWING FIELD LABELS IN THE DATABASE:
+!!!!!   -NEED TO UPDATE THE FOLLOWING FIELD LABELS IN THE DATABASE:   !!!!!
       -"[Section Type] Field" needs to be turned into "Custom Field"
       -Many fields in Custom sections have unique field labels rather than "Custom Field"
 
