@@ -62,12 +62,18 @@ const handleGlobalHotKey = (event, globalHotKeyActions) => {
   runHotKeyAction(event, globalHotKeyActions[actionName]);
 };
 
-const handleListItemHotKey = (editor, event) => {
+const handleBlockHotKey = (editor, event) => {
+  const { key } = event;
   const [listItemEntry] = Editor.nodes(editor, { match: isListItem, mode: "lowest" });
-  if (!listItemEntry) return;
+  if (!listItemEntry) {
+    if (key !== "Tab" || event.shiftKey) return;
+    event.preventDefault();
+    event.stopPropagation();
+    editor.insertText("\t");
+    return;
+  }
 
   const [item, path] = listItemEntry;
-  const { key } = event;
   const collapsed = Range.isCollapsed(editor.selection);
   if (key === "Backspace" && (!collapsed || !Editor.isStart(editor, editor.selection.anchor, path))) return;
 
@@ -88,7 +94,7 @@ const handleSlateHotKey = (editor, event, editorType) => {
   if (!editor?.selection || event.defaultPrevented || event.nativeEvent?.isComposing) return;
 
   if (!event.ctrlKey && !event.metaKey && !event.altKey && ["Enter", "Tab", "Backspace"].includes(event.key)) {
-    return handleListItemHotKey(editor, event);
+    return handleBlockHotKey(editor, event);
   }
 
   const actionName = getHotKeyAction(event);
